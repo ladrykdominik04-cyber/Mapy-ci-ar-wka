@@ -148,6 +148,7 @@
  {
   "kod": "lt",
   "nazwa": "Litwa",
+  "v": "2026-12-10",
   "core": [
    20.6186,
    53.8922,
@@ -162,23 +163,24 @@
   ],
   "mapa": {
    "plik": "lt-mapa",
-   "url": "lt-mapa.mobk.xz",
+   "url": "lt-mapa-2026-12-10.mobk.xz",
    "dl": 227803104
   },
   "trasy": {
    "plik": "lt-trasy",
-   "url": "lt-trasy.tar.xz",
-   "dl": 61472240
+   "url": "lt-trasy-2026-12-10.tar.xz",
+   "dl": 61482348
   },
   "poi": {
    "plik": "lt-poi",
-   "url": "lt-poi.tar.xz",
-   "dl": 11150896
+   "url": "lt-poi-2026-12-10.tar.xz",
+   "dl": 11872684
   }
  },
  {
   "kod": "lv",
   "nazwa": "Łotwa",
+  "v": "2026-12-10",
   "core": [
    19.7335,
    55.6611,
@@ -193,23 +195,24 @@
   ],
   "mapa": {
    "plik": "lv-mapa",
-   "url": "lv-mapa.mobk.xz",
+   "url": "lv-mapa-2026-12-10.mobk.xz",
    "dl": 175133448
   },
   "trasy": {
    "plik": "lv-trasy",
-   "url": "lv-trasy.tar.xz",
-   "dl": 46644068
+   "url": "lv-trasy-2026-12-10.tar.xz",
+   "dl": 46561092
   },
   "poi": {
    "plik": "lv-poi",
-   "url": "lv-poi.tar.xz",
-   "dl": 5341288
+   "url": "lv-poi-2026-12-10.tar.xz",
+   "dl": 5860640
   }
  },
  {
   "kod": "sk",
   "nazwa": "Słowacja",
+  "v": "2026-12-10",
   "core": [
    16.8307,
    47.7265,
@@ -224,18 +227,18 @@
   ],
   "mapa": {
    "plik": "sk-mapa",
-   "url": "sk-mapa.mobk.xz",
+   "url": "sk-mapa-2026-12-10.mobk.xz",
    "dl": 268913056
   },
   "trasy": {
    "plik": "sk-trasy",
-   "url": "sk-trasy.tar.xz",
-   "dl": 121072312
+   "url": "sk-trasy-2026-12-10.tar.xz",
+   "dl": 121030372
   },
   "poi": {
    "plik": "sk-poi",
-   "url": "sk-poi.tar.xz",
-   "dl": 24775900
+   "url": "sk-poi-2026-12-10.tar.xz",
+   "dl": 27439108
   }
  },
  {
