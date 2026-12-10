@@ -2,7 +2,7 @@
 """Paczka punktów offline dla kraju: fotoradary, odcinkowe pomiary, parkingi TIR,
 stacje paliw, tunele ADR, ograniczenia dla ciężarówek, ulice i numery domów.
 
-Wynik: katalog z kafelkami z/x/y.json (z=10). Każdy kafelek to lista elementów:
+Wynik: katalog z kafelkami (z=10): p/x/y.json (punkty, ograniczenia) i a/x/y.json (ulice, adresy). Każdy kafelek to lista elementów:
   [typ, id, tagi, g]
 typ: "n" (punkt), "w" (droga), "r" (relacja)
 g:   [lon, lat]                 punkt albo środek drogi
@@ -50,11 +50,13 @@ class Out:
         self.n = defaultdict(int)
 
     def path(self, tl):
-        return os.path.join(self.dst, str(Z), str(tl[0]), f'{tl[1]}.jsonl')
+        return os.path.join(self.dst, tl[2], str(tl[0]), f'{tl[1]}.jsonl')
 
     def add(self, kat, typ, oid, tags, g, tiles):
         rec = json.dumps([typ, oid, tags, g], ensure_ascii=False, separators=(',', ':'))
-        for tl in tiles:
+        warstwa = 'a' if kat in ('addr', 'street') else 'p'
+        for x, y in tiles:
+            tl = (x, y, warstwa)
             self.t[tl].append(rec)
             self.ile += 1
         self.n[kat] += 1
