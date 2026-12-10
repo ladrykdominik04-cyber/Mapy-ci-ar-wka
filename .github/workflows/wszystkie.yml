@@ -1,0 +1,39 @@
+name: Wszystkie kraje offline
+on:
+  workflow_dispatch:
+    inputs:
+      tylko: { description: 'kody krajów spacją (puste = wszystkie)', required: false, default: '' }
+permissions: { contents: write }
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    outputs: { kraje: '${{ steps.l.outputs.kraje }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: |
+          python3 -c "
+          import json; t='${{ inputs.tylko }}'.split(); k=json.load(open('tools/kraje-lista.json'))
+          k=[x for x in k if not t or x['kod'] in t]; print('kraje='+json.dumps(k,ensure_ascii=False))" >> $GITHUB_OUTPUT
+  kraj:
+    needs: lista
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix: { k: '${{ fromJSON(needs.lista.outputs.kraje) }}' }
+    uses: ./.github/workflows/kraj.yml
+    with: { kod: '${{ matrix.k.kod }}', nazwa: '${{ matrix.k.nazwa }}', kraj: '${{ matrix.k.kraj }}', sasiedzi: '${{ matrix.k.sasiedzi }}', lista: false }
+  zapisz:
+    needs: kraj
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'wpis-*', merge-multiple: true, path: wpisy }
+      - run: |
+          ls wpisy || exit 0
+          git pull -q --rebase origin main
+          python3 tools/scal_liste.py wpisy/*.json
+          git config user.email bot@mobilki && git config user.name "Mobilki bot"
+          git add mapy/kraje.json && git commit -qm "Lista krajów: automat [skip ci]" && git push -q origin main || true
