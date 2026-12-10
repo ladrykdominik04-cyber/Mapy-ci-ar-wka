@@ -69,6 +69,9 @@ jobs:
             valhalla_build_tiles -c valhalla.json slim.osm.pbf"
           sudo chown -R $USER /mnt/w
           tar --format=ustar -cf ${{ inputs.kod }}-trasy.tar -C tiles . && xz -9 -T0 ${{ inputs.kod }}-trasy.tar
+      - name: Test paczki
+        working-directory: /mnt/w
+        run: python3 $GITHUB_WORKSPACE/tools/test_paczki.py ${{ inputs.kod }}
       - name: Wydanie
         working-directory: /mnt/w
         env: { GH_TOKEN: '${{ github.token }}' }
