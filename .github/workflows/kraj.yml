@@ -35,10 +35,17 @@ jobs:
           if ! command -v osmium; then curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C /tmp bin/micromamba && /tmp/bin/micromamba create -y -q -p /tmp/osm -c conda-forge osmium-tool && sudo ln -sf /tmp/osm/bin/osmium /usr/local/bin/osmium; fi
           osmium --version | head -1
           pip install -q shapely pmtiles osmium
-          get() { n=$(echo $1 | tr / _); curl -sSL --retry 8 --retry-delay 30 --retry-all-errors -o $n.osm.pbf https://download.geofabrik.de/$1-latest.osm.pbf; ls -la $n.osm.pbf; }
-          curl -sSL --retry 8 --retry-delay 20 --retry-all-errors -o kraj.poly https://download.geofabrik.de/${{ inputs.kraj }}.poly
+          get() { n=$(echo $1 | tr / _)
+            curl -sSL --retry 10 --retry-delay 60 --retry-all-errors -o $n.osm.pbf https://download.geofabrik.de/$1-latest.osm.pbf \
+            || curl -sSfL --retry 5 --retry-delay 30 --retry-all-errors -o $n.osm.pbf https://download.openstreetmap.fr/extracts/$1-latest.osm.pbf \
+            || curl -sSfL --retry 5 --retry-delay 30 --retry-all-errors -o $n.osm.pbf https://download.openstreetmap.fr/extracts/$1.osm.pbf
+            ls -la $n.osm.pbf; }
+          poly() { f=$GITHUB_WORKSPACE/tools/poly/$(echo $1 | tr / _).poly
+            if [ -s "$f" ]; then cp "$f" "$2"; else curl -sSfL --retry 10 --retry-delay 60 --retry-all-errors -o "$2" https://download.geofabrik.de/$1.poly \
+            || curl -sSfL --retry 5 --retry-delay 30 --retry-all-errors -o "$2" https://download.openstreetmap.fr/polygons/$1.poly; fi; }
+          poly ${{ inputs.kraj }} kraj.poly
           for k in ${{ inputs.kraj }} ${{ inputs.sasiedzi }}; do get $k; done
-          mkdir -p poly; for k in ${{ inputs.sasiedzi }}; do curl -sSL --retry 8 --retry-delay 20 --retry-all-errors -o poly/$(echo $k | tr / _).poly https://download.geofabrik.de/$k.poly; done
+          mkdir -p poly; for k in ${{ inputs.sasiedzi }}; do poly $k poly/$(echo $k | tr / _).poly; done
           python3 $GITHUB_WORKSPACE/tools/bufor.py kraj.poly bufor.poly 0.3
           osmium merge -o razem.osm.pbf *.osm.pbf && rm -f $(ls *.osm.pbf | grep -v razem)
           osmium extract -p bufor.poly -s smart -o wycinek.osm.pbf razem.osm.pbf && rm razem.osm.pbf
