@@ -10,9 +10,9 @@ g:   [lon, lat]                 punkt albo środek drogi
      [[rola, lon, lat], ...]    węzły relacji
 Aplikacja odpowiada na te same zapytania co serwer Overpass, ale z tych plików.
 
-Użycie: poi.py wejscie.osm.pbf katalog_wyjscia
+Użycie: poi.py wejscie.osm.pbf katalog_wyjscia [strefy_lez.osm.pbf]
 """
-import json, math, os, re, sys
+import json, math, os, re, sys, unicodedata
 from collections import defaultdict
 import osmium
 
@@ -32,8 +32,9 @@ RESTR_KEYS = ['maxheight', 'maxheight:physical', 'maxweight', 'maxweight:hgv', '
 STREET_HW = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street',
              'service', 'road', 'track', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link',
              'pedestrian'}
-PARK_KEEP = ['amenity', 'hgv', 'highway', 'name', 'brand', 'capacity:hgv', 'opening_hours', 'fee']
-FUEL_KEEP = ['amenity', 'hgv', 'name', 'brand', 'opening_hours', 'fuel:HGV_diesel']
+PARK_KEEP = ['amenity', 'hgv', 'highway', 'name', 'brand', 'operator', 'capacity:hgv', 'capacity', 'opening_hours', 'fee', 'toilets', 'shower', 'supervised', 'lit', 'maxstay']
+FUEL_KEEP = ['amenity', 'hgv', 'name', 'brand', 'operator', 'opening_hours', 'fuel:HGV_diesel', 'fuel:diesel', 'fuel:adblue', 'fuel:lng', 'fuel:cng']
+INNE_KEEP = ['amenity', 'shop', 'barrier', 'railway', 'hgv', 'name', 'brand', 'operator', 'opening_hours', 'car_wash', 'service:vehicle:truck', 'socket:type2_combo', 'socket:mcs', 'maxpower']
 ADR_RX = re.compile(r'adr', re.I)
 
 def pick(tags, keys):
@@ -98,6 +99,20 @@ def kind(tags, is_area):
         out.append('fuel')
     if 'addr:housenumber' in tags and ('addr:street' in tags or 'addr:place' in tags):
         out.append('addr')
+    sh = tags.get('shop')
+    hgv = tags.get('hgv') in ('yes', 'designated')
+    if sh in ('truck', 'truck_repair', 'tyres') or (sh == 'car_repair' and (hgv or tags.get('service:vehicle:truck') == 'yes')) or am == 'vehicle_inspection':
+        out.append('serwis')
+    if am in ('car_wash', 'truck_wash') and (hgv or am == 'truck_wash' or 'truck' in tags.get('car_wash', '') or 'tir' in tags.get('name', '').lower()):
+        out.append('myjnia')
+    if am == 'weighbridge':
+        out.append('waga')
+    if tags.get('barrier') == 'border_control':
+        out.append('granica')
+    if am == 'charging_station' and (hgv or 'socket:mcs' in tags):
+        out.append('ladowarka')
+    if tags.get('railway') == 'level_crossing':
+        out.append('przejazd')
     if not is_area and hw:
         if tags.get('tunnel') and any(ADR_RX.search(k) and re.match(r'^[A-Ea-e]', v or '') for k, v in tags.items()):
             out.append('tun')
@@ -106,6 +121,95 @@ def kind(tags, is_area):
         if tags.get('name') and hw in STREET_HW:
             out.append('street')
     return out
+
+INNE = ('serwis', 'myjnia', 'waga', 'granica', 'ladowarka')
+AM_SKIP = {'bench', 'waste_basket', 'parking_space', 'bicycle_parking', 'vending_machine', 'telephone', 'post_box', 'recycling',
+           'drinking_water', 'shelter', 'hunting_stand', 'toilets', 'clock', 'grit_bin', 'waste_disposal', 'letter_box', 'atm',
+           'parking_entrance', 'motorcycle_parking', 'feeding_place', 'game_feeding', 'fountain', 'water_point', 'bbq'}
+LAND = {'industrial', 'commercial', 'retail'}
+BUD = {'warehouse', 'industrial', 'commercial', 'retail', 'office', 'factory', 'hangar', 'service'}
+
+def norm(t):
+    t = t.lower().replace('ł', 'l').replace('ß', 'ss')
+    t = ''.join(c for c in unicodedata.normalize('NFKD', t) if not unicodedata.combining(c))
+    return re.sub(r'[^a-z0-9]+', ' ', t).strip()
+
+class Indeks:
+    """Wyszukiwarka bez internetu: nazwy firm i miejsc (n/xx.json) oraz kody pocztowe (k/xx.json)."""
+    def __init__(self):
+        self.n = defaultdict(list)
+        self.seen = set()
+        self.kody = {}
+
+    def label(self, tags):
+        for k in ('shop', 'office', 'craft', 'industrial', 'amenity', 'tourism', 'man_made', 'landuse', 'building', 'company'):
+            if k in tags:
+                return k + '=' + tags[k]
+        return ''
+
+    def wanted(self, tags):
+        if 'name' not in tags:
+            return False
+        if 'shop' in tags or 'office' in tags or 'craft' in tags or 'industrial' in tags or 'company' in tags:
+            return True
+        if tags.get('amenity') and tags['amenity'] not in AM_SKIP:
+            return True
+        if tags.get('tourism') in ('hotel', 'motel', 'hostel', 'guest_house', 'camp_site'):
+            return True
+        if tags.get('man_made') == 'works' or tags.get('landuse') in LAND or tags.get('building') in BUD:
+            return True
+        return False
+
+    def node(self, tags, lon, lat):
+        pc = tags.get('addr:postcode')
+        if pc:
+            pc = pc.strip().upper()
+            e = self.kody.get(pc)
+            if e is None:
+                e = self.kody[pc] = [0.0, 0.0, 0, defaultdict(int)]
+            e[0] += lon; e[1] += lat; e[2] += 1
+            if tags.get('addr:city'):
+                e[3][tags['addr:city']] += 1
+        if not self.wanted(tags):
+            return
+        name = tags['name']
+        key = (name, round(lon, 3), round(lat, 3))
+        if key in self.seen:
+            return
+        self.seen.add(key)
+        rec = [name, lon, lat, self.label(tags), tags.get('addr:city', '')]
+        for p in {w[:2] for w in norm(name).split() if len(w) >= 2}:
+            self.n[p].append(rec)
+
+    def zapisz(self, dst):
+        os.makedirs(os.path.join(dst, 'n'), exist_ok=True)
+        for p, recs in self.n.items():
+            with open(os.path.join(dst, 'n', p + '.json'), 'w', encoding='utf-8') as f:
+                json.dump(recs, f, ensure_ascii=False, separators=(',', ':'))
+        kp = defaultdict(dict)
+        for pc, (sx, sy, c, miasta) in self.kody.items():
+            m = max(miasta.items(), key=lambda x: x[1])[0] if miasta else ''
+            kp[norm(pc).replace(' ', '')[:2] or '_'][pc] = [r5(sx / c), r5(sy / c), c, m]
+        os.makedirs(os.path.join(dst, 'k'), exist_ok=True)
+        for p, d in kp.items():
+            with open(os.path.join(dst, 'k', p + '.json'), 'w', encoding='utf-8') as f:
+                json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
+        return sum(len(v) for v in self.n.values()), len(self.kody)
+
+class Lez(osmium.SimpleHandler):
+    """Strefy niskiej emisji (boundary=low_emission_zone) jako wielokąty."""
+    def __init__(self):
+        super().__init__()
+        self.z = []
+
+    def area(self, a):
+        if a.tags.get('boundary') != 'low_emission_zone':
+            return
+        rings = []
+        for o in a.outer_rings():
+            rings.append([[r5(n.lon), r5(n.lat)] for n in o])
+        if rings:
+            self.z.append({'name': a.tags.get('name', ''), 'tags': {t.k: t.v for t in a.tags if t.k not in ('type', 'boundary')}, 'poly': rings})
 
 class Rel(osmium.SimpleHandler):
     def __init__(self):
@@ -128,6 +232,7 @@ class Main(osmium.SimpleHandler):
         self.o = out
         self.need = need
         self.loc = {}
+        self.idx = Indeks()
 
     def node(self, n):
         if n.id in self.need and n.location.valid():
@@ -136,7 +241,11 @@ class Main(osmium.SimpleHandler):
             return
         tags = {t.k: t.v for t in n.tags}
         ks = kind(tags, True)
-        if not ks or not n.location.valid():
+        if not n.location.valid():
+            return
+        if not ks:
+            if self.idx.wanted(tags) or 'addr:postcode' in tags:
+                self.idx.node(tags, r5(n.location.lon), r5(n.location.lat))
             return
         lon, lat = r5(n.location.lon), r5(n.location.lat)
         tl = [tile(lon, lat)]
@@ -149,6 +258,11 @@ class Main(osmium.SimpleHandler):
                 self.o.add(k, 'n', n.id, pick(tags, FUEL_KEEP), [lon, lat], tl)
             elif k == 'addr':
                 self.o.add(k, 'n', n.id, pick(tags, ['addr:street', 'addr:place', 'addr:housenumber']), [lon, lat], tl)
+            elif k == 'przejazd':
+                self.o.add(k, 'n', n.id, {'railway': 'level_crossing'}, [lon, lat], tl)
+            elif k in INNE:
+                self.o.add(k, 'n', n.id, pick(tags, INNE_KEEP), [lon, lat], tl)
+        self.idx.node(tags, lon, lat)
 
     def way(self, w):
         if not len(w.tags):
@@ -158,12 +272,14 @@ class Main(osmium.SimpleHandler):
         is_area = closed and (tags.get('area') == 'yes' or 'building' in tags or tags.get('amenity') in ('parking', 'fuel')
                               or tags.get('highway') in ('rest_area', 'services'))
         ks = kind(tags, is_area)
-        if not ks:
+        named = closed and self.idx.wanted(tags)
+        if not ks and not named and 'addr:postcode' not in tags:
             return
         pts = [(r5(n.lon), r5(n.lat)) for n in w.nodes if n.location.valid()]
         if not pts:
             return
         cx = r5(sum(p[0] for p in pts) / len(pts)); cy = r5(sum(p[1] for p in pts) / len(pts))
+        self.idx.node(tags, cx, cy)
         ctl = [tile(cx, cy)]
         alltl = sorted({tile(*p) for p in pts})
         for k in ks:
@@ -173,6 +289,8 @@ class Main(osmium.SimpleHandler):
                 self.o.add(k, 'w', w.id, pick(tags, FUEL_KEEP), [cx, cy], ctl)
             elif k == 'addr':
                 self.o.add(k, 'w', w.id, pick(tags, ['addr:street', 'addr:place', 'addr:housenumber']), [cx, cy], ctl)
+            elif k in INNE:
+                self.o.add(k, 'w', w.id, pick(tags, INNE_KEEP), [cx, cy], ctl)
             elif k == 'tun':
                 tg = {kk: vv for kk, vv in tags.items() if ADR_RX.search(kk)}
                 tg.update(pick(tags, ['highway', 'tunnel', 'name']))
@@ -203,7 +321,15 @@ def main():
             continue
         out.add('avg', 'r', rid, tags, ms, sorted({tile(m[1], m[2]) for m in ms}))
     out.finish()
-    print('punkty', dict(out.n), 'kafelków', len(out.tiles))
+    nn, nk = h.idx.zapisz(dst)
+    nl = 0
+    if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
+        lz = Lez()
+        lz.apply_file(sys.argv[3], locations=True)
+        with open(os.path.join(dst, 'lez.json'), 'w', encoding='utf-8') as f:
+            json.dump(lz.z, f, ensure_ascii=False, separators=(',', ':'))
+        nl = len(lz.z)
+    print('punkty', dict(out.n), 'kafelków', len(out.tiles), 'nazw', nn, 'kodów', nk, 'stref', nl)
 
 if __name__ == '__main__':
     main()

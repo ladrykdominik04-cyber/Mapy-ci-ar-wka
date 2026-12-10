@@ -42,7 +42,8 @@ jobs:
           python3 $GITHUB_WORKSPACE/tools/bufor.py kraj.poly bufor.poly 0.3
           osmium merge -o razem.osm.pbf *.osm.pbf && rm -f $(ls *.osm.pbf | grep -v razem)
           osmium extract -p bufor.poly -s smart -o wycinek.osm.pbf razem.osm.pbf && rm razem.osm.pbf
-          python3 $GITHUB_WORKSPACE/tools/poi.py wycinek.osm.pbf poi
+          osmium tags-filter -o lez.osm.pbf wycinek.osm.pbf nwr/boundary=low_emission_zone
+          python3 $GITHUB_WORKSPACE/tools/poi.py wycinek.osm.pbf poi lez.osm.pbf && rm -f lez.osm.pbf
           tar --format=ustar -cf ${{ inputs.kod }}-poi.tar -C poi . && rm -rf poi && xz -9 -T0 ${{ inputs.kod }}-poi.tar && ls -la ${{ inputs.kod }}-poi.tar.xz
           osmium tags-filter -i -o slim.osm.pbf wycinek.osm.pbf w/highway=footway,cycleway,path,bridleway,steps,pedestrian,corridor,via_ferrata w/building w/building:part n/building r/building
           rm wycinek.osm.pbf; ls -la
@@ -62,7 +63,8 @@ jobs:
         run: |
           docker run --rm -v /mnt/w:/data ghcr.io/valhalla/valhalla:3.9.2 bash -c "
             cd /data &&
-            valhalla_build_config --mjolnir-tile-dir /data/tiles --mjolnir-tile-extract /data/brak.tar --mjolnir-admin /data/admins.sqlite > valhalla.json &&
+            (valhalla_build_timezones > /data/timezones.sqlite || rm -f /data/timezones.sqlite) &&
+            valhalla_build_config --mjolnir-tile-dir /data/tiles --mjolnir-tile-extract /data/brak.tar --mjolnir-admin /data/admins.sqlite \$( [ -s /data/timezones.sqlite ] && echo --mjolnir-timezone /data/timezones.sqlite ) > valhalla.json &&
             valhalla_build_admins -c valhalla.json slim.osm.pbf &&
             valhalla_build_tiles -c valhalla.json slim.osm.pbf"
           sudo chown -R $USER /mnt/w
