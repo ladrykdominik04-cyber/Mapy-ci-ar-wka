@@ -179,6 +179,38 @@
   }
  },
  {
+  "kod": "lu",
+  "nazwa": "Luksemburg",
+  "v": "2026-12-10",
+  "core": [
+   5.733,
+   49.4455,
+   6.5322,
+   50.185
+  ],
+  "bounds": [
+   5.4386,
+   49.1465,
+   6.8277,
+   50.4823
+  ],
+  "mapa": {
+   "plik": "lu-mapa",
+   "url": "lu-mapa-2026-12-10.mobk.xz",
+   "dl": 60635956
+  },
+  "trasy": {
+   "plik": "lu-trasy",
+   "url": "lu-trasy-2026-12-10.tar.xz",
+   "dl": 26286588
+  },
+  "poi": {
+   "plik": "lu-poi",
+   "url": "lu-poi-2026-12-10.tar.xz",
+   "dl": 5008624
+  }
+ },
+ {
   "kod": "lv",
   "nazwa": "Łotwa",
   "v": "2026-12-10",
