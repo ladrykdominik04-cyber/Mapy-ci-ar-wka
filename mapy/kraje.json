@@ -117,6 +117,7 @@
  {
   "kod": "ee",
   "nazwa": "Estonia",
+  "v": "2026-12-10",
   "core": [
    20.8517,
    57.4976,
@@ -131,18 +132,18 @@
   ],
   "mapa": {
    "plik": "ee-mapa",
-   "url": "ee-mapa.mobk.xz",
+   "url": "ee-mapa-2026-12-10.mobk.xz",
    "dl": 126490864
   },
   "trasy": {
    "plik": "ee-trasy",
-   "url": "ee-trasy.tar.xz",
-   "dl": 31003796
+   "url": "ee-trasy-2026-12-10.tar.xz",
+   "dl": 31007660
   },
   "poi": {
    "plik": "ee-poi",
-   "url": "ee-poi.tar.xz",
-   "dl": 5016484
+   "url": "ee-poi-2026-12-10.tar.xz",
+   "dl": 5015972
   }
  },
  {
