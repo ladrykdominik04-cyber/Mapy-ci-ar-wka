@@ -1,0 +1,24 @@
+name: Mapa poglądowa Europy
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  europa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kafelki
+        run: |
+          python3 tools/europa.py eu-mapa.mobk && xz -9 -T0 eu-mapa.mobk && ls -la eu-mapa.mobk.xz
+      - name: Wydanie i lista
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view mapy-v1 >/dev/null 2>&1 || gh release create mapy-v1 -t 'Mapy offline' -n 'Paczki map i tras dla krajów Europy. Dane © OpenStreetMap, licencja ODbL.' || true
+          gh release upload mapy-v1 eu-mapa.mobk.xz --clobber
+          python3 -c "
+          import json,os
+          json.dump({'kod':'eu','nazwa':'Europa – mapa poglądowa','ogolna':True,'core':[-25,34,45,72],'bounds':[-25,34,45,72],
+            'mapa':{'plik':'eu-mapa','url':'eu-mapa.mobk.xz','dl':os.path.getsize('eu-mapa.mobk.xz')}},open('wpis-eu.json','w'),ensure_ascii=False)"
+          git pull -q --rebase origin main
+          python3 tools/scal_liste.py wpis-eu.json
+          git config user.email bot@mobilki && git config user.name "Mobilki bot"
+          git add mapy/kraje.json && git commit -qm "Lista krajów: Europa poglądowa [skip ci]" && git push -q origin main
