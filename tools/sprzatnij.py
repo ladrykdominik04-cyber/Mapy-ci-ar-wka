@@ -7,6 +7,8 @@ for k in json.load(open('mapy/kraje.json')):
     for t in ('mapa', 'trasy', 'poi'):
         if k.get(t):
             uzyte.add(k[t]['url'])
+            for c in k[t].get('czesci', []):
+                uzyte.add(c['url'])
 nazwy = subprocess.run(['gh', 'release', 'view', 'mapy-v1', '-R', repo, '--json', 'assets', '-q', '.assets[].name'],
                        capture_output=True, text=True, check=True).stdout.split()
 for n in nazwy:

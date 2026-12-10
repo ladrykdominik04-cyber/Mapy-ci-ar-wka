@@ -86,7 +86,12 @@ jobs:
           gh release view mapy-v1 -R ${{ github.repository }} >/dev/null 2>&1 || gh release create mapy-v1 -R ${{ github.repository }} -t 'Mapy offline' -n 'Paczki map i tras dla krajów Europy. Dane © OpenStreetMap, licencja ODbL.' || true
           K=${{ inputs.kod }}; V=$(date +%F)
           mv $K-mapa.mobk.xz $K-mapa-$V.mobk.xz; mv $K-trasy.tar.xz $K-trasy-$V.tar.xz; mv $K-poi.tar.xz $K-poi-$V.tar.xz
-          gh release upload mapy-v1 $K-mapa-$V.mobk.xz $K-trasy-$V.tar.xz $K-poi-$V.tar.xz --clobber -R ${{ github.repository }}
+          # GitHub nie przyjmie pliku powyżej 2 GB: duże kraje dzielimy na części (aplikacja skleja je po pobraniu)
+          wyslij=""
+          for f in $K-mapa-$V.mobk.xz $K-trasy-$V.tar.xz $K-poi-$V.tar.xz; do
+            if [ $(stat -c %s $f) -gt 1900000000 ]; then split -b 1800M -d -a 2 $f $f.; ls -la $f.[0-9]*; wyslij="$wyslij $(ls $f.[0-9]*)"; else wyslij="$wyslij $f"; fi
+          done
+          gh release upload mapy-v1 $wyslij --clobber -R ${{ github.repository }}
           echo $V > wersja.txt
           echo "| ${{ inputs.nazwa }} | mapa $(( $(stat -c %s $K-mapa-$V.mobk.xz)>>20 )) MB | trasy $(( $(stat -c %s $K-trasy-$V.tar.xz)>>20 )) MB | punkty $(( $(stat -c %s $K-poi-$V.tar.xz)>>20 )) MB |" >> $GITHUB_STEP_SUMMARY
       - name: Wpis do listy krajów
@@ -100,6 +105,11 @@ jobs:
                "mapa": {"plik": kod + "-mapa", "url": f"{kod}-mapa-{v}.mobk.xz", "dl": os.path.getsize(f"{kod}-mapa-{v}.mobk.xz")},
                "trasy": {"plik": kod + "-trasy", "url": f"{kod}-trasy-{v}.tar.xz", "dl": os.path.getsize(f"{kod}-trasy-{v}.tar.xz")},
                "poi": {"plik": kod + "-poi", "url": f"{kod}-poi-{v}.tar.xz", "dl": os.path.getsize(f"{kod}-poi-{v}.tar.xz")}}
+          import glob
+          for t in ("mapa", "trasy", "poi"):
+              cz = sorted(glob.glob(e[t]["url"] + ".[0-9][0-9]"))
+              if cz:
+                  e[t]["czesci"] = [{"url": os.path.basename(x), "dl": os.path.getsize(x)} for x in cz]
           json.dump(e, open('wpis-' + kod + '.json', 'w'), ensure_ascii=False)
           P
       - uses: actions/upload-artifact@v4
