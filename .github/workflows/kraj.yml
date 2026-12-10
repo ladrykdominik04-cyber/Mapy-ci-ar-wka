@@ -39,6 +39,8 @@ jobs:
           python3 $GITHUB_WORKSPACE/tools/bufor.py kraj.poly bufor.poly 0.3
           osmium merge -o razem.osm.pbf *.osm.pbf && rm -f $(ls *.osm.pbf | grep -v razem)
           osmium extract -p bufor.poly -s smart -o wycinek.osm.pbf razem.osm.pbf && rm razem.osm.pbf
+          python3 $GITHUB_WORKSPACE/tools/poi.py wycinek.osm.pbf poi
+          tar --format=ustar -cf ${{ inputs.kod }}-poi.tar -C poi . && rm -rf poi && xz -9 -T0 ${{ inputs.kod }}-poi.tar && ls -la ${{ inputs.kod }}-poi.tar.xz
           osmium tags-filter -i -o slim.osm.pbf wycinek.osm.pbf w/highway=footway,cycleway,path,bridleway,steps,pedestrian,corridor,via_ferrata w/building w/building:part n/building r/building
           rm wycinek.osm.pbf; ls -la
           osmium tags-filter -o glowne.osm.pbf slim.osm.pbf w/highway=motorway,trunk,primary,secondary,motorway_link,trunk_link
@@ -67,8 +69,8 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release view mapy-v1 -R ${{ github.repository }} >/dev/null 2>&1 || gh release create mapy-v1 -R ${{ github.repository }} -t 'Mapy offline' -n 'Paczki map i tras dla krajów Europy. Dane © OpenStreetMap, licencja ODbL.' || true
-          gh release upload mapy-v1 ${{ inputs.kod }}-mapa.mobk.xz ${{ inputs.kod }}-trasy.tar.xz --clobber -R ${{ github.repository }}
-          echo "| ${{ inputs.nazwa }} | mapa $(( $(stat -c %s ${{ inputs.kod }}-mapa.mobk.xz)>>20 )) MB | trasy $(( $(stat -c %s ${{ inputs.kod }}-trasy.tar.xz)>>20 )) MB |" >> $GITHUB_STEP_SUMMARY
+          gh release upload mapy-v1 ${{ inputs.kod }}-mapa.mobk.xz ${{ inputs.kod }}-trasy.tar.xz ${{ inputs.kod }}-poi.tar.xz --clobber -R ${{ github.repository }}
+          echo "| ${{ inputs.nazwa }} | mapa $(( $(stat -c %s ${{ inputs.kod }}-mapa.mobk.xz)>>20 )) MB | trasy $(( $(stat -c %s ${{ inputs.kod }}-trasy.tar.xz)>>20 )) MB | punkty $(( $(stat -c %s ${{ inputs.kod }}-poi.tar.xz)>>20 )) MB |" >> $GITHUB_STEP_SUMMARY
       - name: Wpis do listy krajów
         working-directory: /mnt/w
         run: |
@@ -77,7 +79,8 @@ jobs:
           kod = "${{ inputs.kod }}"; b = json.load(open('bufor.poly.json'))
           e = {"kod": kod, "nazwa": "${{ inputs.nazwa }}", "core": b["core"], "bounds": b["bounds"],
                "mapa": {"plik": kod + "-mapa", "url": kod + "-mapa.mobk.xz", "dl": os.path.getsize(kod + "-mapa.mobk.xz")},
-               "trasy": {"plik": kod + "-trasy", "url": kod + "-trasy.tar.xz", "dl": os.path.getsize(kod + "-trasy.tar.xz")}}
+               "trasy": {"plik": kod + "-trasy", "url": kod + "-trasy.tar.xz", "dl": os.path.getsize(kod + "-trasy.tar.xz")},
+               "poi": {"plik": kod + "-poi", "url": kod + "-poi.tar.xz", "dl": os.path.getsize(kod + "-poi.tar.xz")}}
           json.dump(e, open('wpis-' + kod + '.json', 'w'), ensure_ascii=False)
           P
       - uses: actions/upload-artifact@v4
