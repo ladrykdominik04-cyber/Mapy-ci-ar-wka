@@ -30,7 +30,10 @@ jobs:
       - name: Pobierz kraj i sąsiadów
         working-directory: /mnt/w
         run: |
-          for i in 1 2 3 4 5; do sudo add-apt-repository -y universe >/dev/null 2>&1; sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool pigz xz-utils && break; echo ponawiam apt; sleep 30; done; command -v osmium
+          echo "deb http://archive.ubuntu.com/ubuntu $(lsb_release -cs) universe" | sudo tee /etc/apt/sources.list.d/universe-extra.list >/dev/null
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool pigz xz-utils && break; echo ponawiam apt; sleep 20; done
+          if ! command -v osmium; then curl -Ls https://micro.mamba.pm/api/micromamba/linux-64/latest | tar -xj -C /tmp bin/micromamba && /tmp/bin/micromamba create -y -q -p /tmp/osm -c conda-forge osmium-tool && sudo ln -sf /tmp/osm/bin/osmium /usr/local/bin/osmium; fi
+          osmium --version | head -1
           pip install -q shapely pmtiles osmium
           get() { n=$(echo $1 | tr / _); curl -sSL --retry 5 --retry-delay 30 --retry-all-errors -o $n.osm.pbf https://download.geofabrik.de/$1-latest.osm.pbf; ls -la $n.osm.pbf; }
           curl -sSL --retry 5 -o kraj.poly https://download.geofabrik.de/${{ inputs.kraj }}.poly
