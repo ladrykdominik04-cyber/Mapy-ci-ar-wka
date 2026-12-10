@@ -1,5 +1,8 @@
 name: Mapa poglądowa Europy
-on: { workflow_dispatch: {} }
+on:
+  schedule:
+    - cron: '47 0 3 * *'
+  workflow_dispatch: {}
 permissions: { contents: write }
 jobs:
   europa:

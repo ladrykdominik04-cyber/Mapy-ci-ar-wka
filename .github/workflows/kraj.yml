@@ -74,18 +74,22 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release view mapy-v1 -R ${{ github.repository }} >/dev/null 2>&1 || gh release create mapy-v1 -R ${{ github.repository }} -t 'Mapy offline' -n 'Paczki map i tras dla krajów Europy. Dane © OpenStreetMap, licencja ODbL.' || true
-          gh release upload mapy-v1 ${{ inputs.kod }}-mapa.mobk.xz ${{ inputs.kod }}-trasy.tar.xz ${{ inputs.kod }}-poi.tar.xz --clobber -R ${{ github.repository }}
-          echo "| ${{ inputs.nazwa }} | mapa $(( $(stat -c %s ${{ inputs.kod }}-mapa.mobk.xz)>>20 )) MB | trasy $(( $(stat -c %s ${{ inputs.kod }}-trasy.tar.xz)>>20 )) MB | punkty $(( $(stat -c %s ${{ inputs.kod }}-poi.tar.xz)>>20 )) MB |" >> $GITHUB_STEP_SUMMARY
+          K=${{ inputs.kod }}; V=$(date +%F)
+          mv $K-mapa.mobk.xz $K-mapa-$V.mobk.xz; mv $K-trasy.tar.xz $K-trasy-$V.tar.xz; mv $K-poi.tar.xz $K-poi-$V.tar.xz
+          gh release upload mapy-v1 $K-mapa-$V.mobk.xz $K-trasy-$V.tar.xz $K-poi-$V.tar.xz --clobber -R ${{ github.repository }}
+          echo $V > wersja.txt
+          echo "| ${{ inputs.nazwa }} | mapa $(( $(stat -c %s $K-mapa-$V.mobk.xz)>>20 )) MB | trasy $(( $(stat -c %s $K-trasy-$V.tar.xz)>>20 )) MB | punkty $(( $(stat -c %s $K-poi-$V.tar.xz)>>20 )) MB |" >> $GITHUB_STEP_SUMMARY
       - name: Wpis do listy krajów
         working-directory: /mnt/w
         run: |
           python3 - <<'P'
           import json, os
           kod = "${{ inputs.kod }}"; b = json.load(open('bufor.poly.json'))
-          e = {"kod": kod, "nazwa": "${{ inputs.nazwa }}", "core": b["core"], "bounds": b["bounds"],
-               "mapa": {"plik": kod + "-mapa", "url": kod + "-mapa.mobk.xz", "dl": os.path.getsize(kod + "-mapa.mobk.xz")},
-               "trasy": {"plik": kod + "-trasy", "url": kod + "-trasy.tar.xz", "dl": os.path.getsize(kod + "-trasy.tar.xz")},
-               "poi": {"plik": kod + "-poi", "url": kod + "-poi.tar.xz", "dl": os.path.getsize(kod + "-poi.tar.xz")}}
+          v = open('wersja.txt').read().strip()
+          e = {"kod": kod, "nazwa": "${{ inputs.nazwa }}", "v": v, "core": b["core"], "bounds": b["bounds"],
+               "mapa": {"plik": kod + "-mapa", "url": f"{kod}-mapa-{v}.mobk.xz", "dl": os.path.getsize(f"{kod}-mapa-{v}.mobk.xz")},
+               "trasy": {"plik": kod + "-trasy", "url": f"{kod}-trasy-{v}.tar.xz", "dl": os.path.getsize(f"{kod}-trasy-{v}.tar.xz")},
+               "poi": {"plik": kod + "-poi", "url": f"{kod}-poi-{v}.tar.xz", "dl": os.path.getsize(f"{kod}-poi-{v}.tar.xz")}}
           json.dump(e, open('wpis-' + kod + '.json', 'w'), ensure_ascii=False)
           P
       - uses: actions/upload-artifact@v4
@@ -97,3 +101,4 @@ jobs:
           python3 tools/scal_liste.py /mnt/w/wpis-${{ inputs.kod }}.json
           git config user.email bot@mobilki && git config user.name "Mobilki bot"
           git add mapy/kraje.json && git commit -qm "Lista krajów: ${{ inputs.nazwa }} [skip ci]" && git push -q origin main
+          GH_TOKEN=${{ github.token }} python3 tools/sprzatnij.py ${{ github.repository }}
