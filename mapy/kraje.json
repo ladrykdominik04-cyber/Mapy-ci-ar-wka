@@ -1,1 +1,24 @@
-[]
+[
+ {
+  "kod": "eu",
+  "nazwa": "Europa – mapa poglądowa",
+  "ogolna": true,
+  "core": [
+   -25,
+   34,
+   45,
+   72
+  ],
+  "bounds": [
+   -25,
+   34,
+   45,
+   72
+  ],
+  "mapa": {
+   "plik": "eu-mapa",
+   "url": "eu-mapa.mobk.xz",
+   "dl": 10127504
+  }
+ }
+]
