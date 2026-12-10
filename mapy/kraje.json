@@ -22,6 +22,99 @@
   }
  },
  {
+  "kod": "at",
+  "nazwa": "Austria",
+  "core": [
+   9.5268,
+   46.3698,
+   17.1641,
+   49.024
+  ],
+  "bounds": [
+   9.2292,
+   46.0734,
+   17.461,
+   49.3233
+  ],
+  "mapa": {
+   "plik": "at-mapa",
+   "url": "at-mapa.mobk.xz",
+   "dl": 615763328
+  },
+  "trasy": {
+   "plik": "at-trasy",
+   "url": "at-trasy.tar.xz",
+   "dl": 291766796
+  },
+  "poi": {
+   "plik": "at-poi",
+   "url": "at-poi.tar.xz",
+   "dl": 38889664
+  }
+ },
+ {
+  "kod": "hr",
+  "nazwa": "Chorwacja",
+  "core": [
+   13.0892,
+   42.1648,
+   19.46,
+   46.5576
+  ],
+  "bounds": [
+   12.7913,
+   41.8649,
+   19.7572,
+   46.8572
+  ],
+  "mapa": {
+   "plik": "hr-mapa",
+   "url": "hr-mapa.mobk.xz",
+   "dl": 288542520
+  },
+  "trasy": {
+   "plik": "hr-trasy",
+   "url": "hr-trasy.tar.xz",
+   "dl": 88693232
+  },
+  "poi": {
+   "plik": "hr-poi",
+   "url": "hr-poi.tar.xz",
+   "dl": 7150816
+  }
+ },
+ {
+  "kod": "cz",
+  "nazwa": "Czechy",
+  "core": [
+   12.0848,
+   48.5429,
+   18.8632,
+   51.0643
+  ],
+  "bounds": [
+   11.7919,
+   48.2454,
+   19.163,
+   51.3638
+  ],
+  "mapa": {
+   "plik": "cz-mapa",
+   "url": "cz-mapa.mobk.xz",
+   "dl": 612545324
+  },
+  "trasy": {
+   "plik": "cz-trasy",
+   "url": "cz-trasy.tar.xz",
+   "dl": 231755212
+  },
+  "poi": {
+   "plik": "cz-poi",
+   "url": "cz-poi.tar.xz",
+   "dl": 47017172
+  }
+ },
+ {
   "kod": "ee",
   "nazwa": "Estonia",
   "core": [
@@ -81,6 +174,99 @@
    "plik": "lt-poi",
    "url": "lt-poi.tar.xz",
    "dl": 11150896
+  }
+ },
+ {
+  "kod": "lv",
+  "nazwa": "Łotwa",
+  "core": [
+   19.7335,
+   55.6611,
+   28.255,
+   58.0947
+  ],
+  "bounds": [
+   19.4339,
+   55.3645,
+   28.5506,
+   58.3939
+  ],
+  "mapa": {
+   "plik": "lv-mapa",
+   "url": "lv-mapa.mobk.xz",
+   "dl": 175133448
+  },
+  "trasy": {
+   "plik": "lv-trasy",
+   "url": "lv-trasy.tar.xz",
+   "dl": 46644068
+  },
+  "poi": {
+   "plik": "lv-poi",
+   "url": "lv-poi.tar.xz",
+   "dl": 5341288
+  }
+ },
+ {
+  "kod": "sk",
+  "nazwa": "Słowacja",
+  "core": [
+   16.8307,
+   47.7265,
+   22.5705,
+   49.6186
+  ],
+  "bounds": [
+   16.5337,
+   47.4277,
+   22.8679,
+   49.9185
+  ],
+  "mapa": {
+   "plik": "sk-mapa",
+   "url": "sk-mapa.mobk.xz",
+   "dl": 268913056
+  },
+  "trasy": {
+   "plik": "sk-trasy",
+   "url": "sk-trasy.tar.xz",
+   "dl": 121072312
+  },
+  "poi": {
+   "plik": "sk-poi",
+   "url": "sk-poi.tar.xz",
+   "dl": 24775900
+  }
+ },
+ {
+  "kod": "hu",
+  "nazwa": "Węgry",
+  "core": [
+   16.1085,
+   45.7321,
+   22.9065,
+   48.5892
+  ],
+  "bounds": [
+   15.8124,
+   45.4337,
+   23.2043,
+   48.887
+  ],
+  "mapa": {
+   "plik": "hu-mapa",
+   "url": "hu-mapa.mobk.xz",
+   "dl": 256029068
+  },
+  "trasy": {
+   "plik": "hu-trasy",
+   "url": "hu-trasy.tar.xz",
+   "dl": 136422356
+  },
+  "poi": {
+   "plik": "hu-poi",
+   "url": "hu-poi.tar.xz",
+   "dl": 18717532
   }
  }
 ]
