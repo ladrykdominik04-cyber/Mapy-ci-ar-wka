@@ -28,6 +28,7 @@ def tile(lon, lat):
 def r5(v):
     return round(v, 5)
 
+OVT = ['overtaking', 'overtaking:hgv', 'overtaking:forward', 'overtaking:backward', 'overtaking:hgv:forward', 'overtaking:hgv:backward']
 RESTR_KEYS = ['maxheight', 'maxheight:physical', 'maxweight', 'maxweight:hgv', 'maxaxleload', 'maxwidth', 'maxlength']
 STREET_HW = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street',
              'service', 'road', 'track', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link',
@@ -120,6 +121,8 @@ def kind(tags, is_area):
             out.append('rst')
         if tags.get('name') and hw in STREET_HW:
             out.append('street')
+        if any(tags.get(k) in ('no', 'caution') for k in OVT):
+            out.append('wypr')
     return out
 
 INNE = ('serwis', 'myjnia', 'waga', 'granica', 'ladowarka')
@@ -295,6 +298,8 @@ class Main(osmium.SimpleHandler):
                 tg = {kk: vv for kk, vv in tags.items() if ADR_RX.search(kk)}
                 tg.update(pick(tags, ['highway', 'tunnel', 'name']))
                 self.o.add(k, 'w', w.id, tg, [list(p) for p in pts], alltl)
+            elif k == 'wypr':
+                self.o.add(k, 'w', w.id, pick(tags, ['highway', 'oneway'] + OVT), [list(p) for p in pts], alltl)
             elif k == 'rst':
                 self.o.add(k, 'w', w.id, pick(tags, ['highway', 'hgv', 'hazmat', 'oneway'] + RESTR_KEYS), [list(p) for p in pts], alltl)
             elif k == 'street':
