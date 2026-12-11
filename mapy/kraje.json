@@ -950,6 +950,48 @@
   }
  },
  {
+  "kod": "de",
+  "nazwa": "Niemcy",
+  "v": "2026-12-11",
+  "core": [
+   5.8644,
+   47.2654,
+   15.0508,
+   55.1478
+  ],
+  "bounds": [
+   5.5655,
+   46.9663,
+   15.3499,
+   55.442
+  ],
+  "mapa": {
+   "plik": "de-mapa",
+   "url": "de-mapa-2026-12-11.mobk.xz",
+   "dl": 2100823548,
+   "czesci": [
+    {
+     "url": "de-mapa-2026-12-11.mobk.xz.00",
+     "dl": 1887436800
+    },
+    {
+     "url": "de-mapa-2026-12-11.mobk.xz.01",
+     "dl": 213386748
+    }
+   ]
+  },
+  "trasy": {
+   "plik": "de-trasy",
+   "url": "de-trasy-2026-12-11.tar.xz",
+   "dl": 1178480032
+  },
+  "poi": {
+   "plik": "de-poi",
+   "url": "de-poi-2026-12-11.tar.xz",
+   "dl": 281386492
+  }
+ },
+ {
   "kod": "no",
   "nazwa": "Norwegia",
   "v": "2026-12-11",
