@@ -40,17 +40,17 @@
   "mapa": {
    "plik": "al-mapa",
    "url": "al-mapa-2026-12-11.mobk.xz",
-   "dl": 64912820
+   "dl": 41678384
   },
   "trasy": {
    "plik": "al-trasy",
    "url": "al-trasy-2026-12-11.tar.xz",
-   "dl": 32989172
+   "dl": 32974540
   },
   "poi": {
    "plik": "al-poi",
    "url": "al-poi-2026-12-11.tar.xz",
-   "dl": 1678412
+   "dl": 1783084
   }
  },
  {
@@ -72,17 +72,17 @@
   "mapa": {
    "plik": "ad-mapa",
    "url": "ad-mapa-2026-12-11.mobk.xz",
-   "dl": 13974700
+   "dl": 4125508
   },
   "trasy": {
    "plik": "ad-trasy",
    "url": "ad-trasy-2026-12-11.tar.xz",
-   "dl": 4631348
+   "dl": 4631436
   },
   "poi": {
    "plik": "ad-poi",
    "url": "ad-poi-2026-12-11.tar.xz",
-   "dl": 296360
+   "dl": 296828
   }
  },
  {
@@ -104,17 +104,17 @@
   "mapa": {
    "plik": "at-mapa",
    "url": "at-mapa-2026-12-11.mobk.xz",
-   "dl": 615803772
+   "dl": 446206320
   },
   "trasy": {
    "plik": "at-trasy",
    "url": "at-trasy-2026-12-11.tar.xz",
-   "dl": 291708824
+   "dl": 291806468
   },
   "poi": {
    "plik": "at-poi",
    "url": "at-poi-2026-12-11.tar.xz",
-   "dl": 45967360
+   "dl": 45990324
   }
  },
  {
@@ -136,17 +136,17 @@
   "mapa": {
    "plik": "be-mapa",
    "url": "be-mapa-2026-12-11.mobk.xz",
-   "dl": 372692748
+   "dl": 257384612
   },
   "trasy": {
    "plik": "be-trasy",
    "url": "be-trasy-2026-12-11.tar.xz",
-   "dl": 167811852
+   "dl": 167775576
   },
   "poi": {
    "plik": "be-poi",
    "url": "be-poi-2026-12-11.tar.xz",
-   "dl": 61474628
+   "dl": 61471608
   }
  },
  {
@@ -168,17 +168,17 @@
   "mapa": {
    "plik": "by-mapa",
    "url": "by-mapa-2026-12-11.mobk.xz",
-   "dl": 332639528
+   "dl": 292034156
   },
   "trasy": {
    "plik": "by-trasy",
    "url": "by-trasy-2026-12-11.tar.xz",
-   "dl": 92686008
+   "dl": 92687428
   },
   "poi": {
    "plik": "by-poi",
    "url": "by-poi-2026-12-11.tar.xz",
-   "dl": 15841920
+   "dl": 17412656
   }
  },
  {
@@ -200,17 +200,17 @@
   "mapa": {
    "plik": "ba-mapa",
    "url": "ba-mapa-2026-12-11.mobk.xz",
-   "dl": 187029928
+   "dl": 147515076
   },
   "trasy": {
    "plik": "ba-trasy",
    "url": "ba-trasy-2026-12-11.tar.xz",
-   "dl": 50606812
+   "dl": 50612360
   },
   "poi": {
    "plik": "ba-poi",
    "url": "ba-poi-2026-12-11.tar.xz",
-   "dl": 5161016
+   "dl": 5232496
   }
  },
  {
@@ -232,17 +232,17 @@
   "mapa": {
    "plik": "bg-mapa",
    "url": "bg-mapa-2026-12-11.mobk.xz",
-   "dl": 182424156
+   "dl": 148792772
   },
   "trasy": {
    "plik": "bg-trasy",
    "url": "bg-trasy-2026-12-11.tar.xz",
-   "dl": 81882820
+   "dl": 81895144
   },
   "poi": {
    "plik": "bg-poi",
    "url": "bg-poi-2026-12-11.tar.xz",
-   "dl": 5365264
+   "dl": 5365604
   }
  },
  {
@@ -264,17 +264,17 @@
   "mapa": {
    "plik": "hr-mapa",
    "url": "hr-mapa-2026-12-11.mobk.xz",
-   "dl": 288862236
+   "dl": 184438668
   },
   "trasy": {
    "plik": "hr-trasy",
    "url": "hr-trasy-2026-12-11.tar.xz",
-   "dl": 88763016
+   "dl": 88728736
   },
   "poi": {
    "plik": "hr-poi",
    "url": "hr-poi-2026-12-11.tar.xz",
-   "dl": 8961252
+   "dl": 9021120
   }
  },
  {
@@ -296,17 +296,17 @@
   "mapa": {
    "plik": "cy-mapa",
    "url": "cy-mapa-2026-12-11.mobk.xz",
-   "dl": 24462600
+   "dl": 21483640
   },
   "trasy": {
    "plik": "cy-trasy",
    "url": "cy-trasy-2026-12-11.tar.xz",
-   "dl": 16796988
+   "dl": 16784560
   },
   "poi": {
    "plik": "cy-poi",
    "url": "cy-poi-2026-12-11.tar.xz",
-   "dl": 1013852
+   "dl": 1013856
   }
  },
  {
@@ -328,17 +328,17 @@
   "mapa": {
    "plik": "me-mapa",
    "url": "me-mapa-2026-12-11.mobk.xz",
-   "dl": 57522868
+   "dl": 35495824
   },
   "trasy": {
    "plik": "me-trasy",
    "url": "me-trasy-2026-12-11.tar.xz",
-   "dl": 17888880
+   "dl": 17911508
   },
   "poi": {
    "plik": "me-poi",
    "url": "me-poi-2026-12-11.tar.xz",
-   "dl": 1648812
+   "dl": 1675604
   }
  },
  {
@@ -360,23 +360,23 @@
   "mapa": {
    "plik": "cz-mapa",
    "url": "cz-mapa-2026-12-11.mobk.xz",
-   "dl": 612597400
+   "dl": 476794300
   },
   "trasy": {
    "plik": "cz-trasy",
    "url": "cz-trasy-2026-12-11.tar.xz",
-   "dl": 231844524
+   "dl": 231915948
   },
   "poi": {
    "plik": "cz-poi",
    "url": "cz-poi-2026-12-11.tar.xz",
-   "dl": 52084520
+   "dl": 52082000
   }
  },
  {
   "kod": "dk",
   "nazwa": "Dania",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    7.7011,
    54.4406,
@@ -391,24 +391,24 @@
   ],
   "mapa": {
    "plik": "dk-mapa",
-   "url": "dk-mapa-2026-12-10.mobk.xz",
-   "dl": 306721452
+   "url": "dk-mapa-2026-12-11.mobk.xz",
+   "dl": 203072112
   },
   "trasy": {
    "plik": "dk-trasy",
-   "url": "dk-trasy-2026-12-10.tar.xz",
-   "dl": 107581912
+   "url": "dk-trasy-2026-12-11.tar.xz",
+   "dl": 107640972
   },
   "poi": {
    "plik": "dk-poi",
-   "url": "dk-poi-2026-12-10.tar.xz",
-   "dl": 25290204
+   "url": "dk-poi-2026-12-11.tar.xz",
+   "dl": 25302024
   }
  },
  {
   "kod": "ee",
   "nazwa": "Estonia",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    20.8517,
    57.4976,
@@ -423,18 +423,18 @@
   ],
   "mapa": {
    "plik": "ee-mapa",
-   "url": "ee-mapa-2026-12-10.mobk.xz",
-   "dl": 126490864
+   "url": "ee-mapa-2026-12-11.mobk.xz",
+   "dl": 87343312
   },
   "trasy": {
    "plik": "ee-trasy",
-   "url": "ee-trasy-2026-12-10.tar.xz",
-   "dl": 31067336
+   "url": "ee-trasy-2026-12-11.tar.xz",
+   "dl": 31019040
   },
   "poi": {
    "plik": "ee-poi",
-   "url": "ee-poi-2026-12-10.tar.xz",
-   "dl": 5018604
+   "url": "ee-poi-2026-12-11.tar.xz",
+   "dl": 5048840
   }
  },
  {
@@ -456,17 +456,17 @@
   "mapa": {
    "plik": "fi-mapa",
    "url": "fi-mapa-2026-12-11.mobk.xz",
-   "dl": 832047932
+   "dl": 710001876
   },
   "trasy": {
    "plik": "fi-trasy",
    "url": "fi-trasy-2026-12-11.tar.xz",
-   "dl": 173465656
+   "dl": 173483344
   },
   "poi": {
    "plik": "fi-poi",
    "url": "fi-poi-2026-12-11.tar.xz",
-   "dl": 14480084
+   "dl": 14523436
   }
  },
  {
@@ -488,17 +488,27 @@
   "mapa": {
    "plik": "fr-mapa",
    "url": "fr-mapa-2026-12-11.mobk.xz",
-   "dl": 2143586944
+   "dl": 1927299060,
+   "czesci": [
+    {
+     "url": "fr-mapa-2026-12-11.mobk.xz.00",
+     "dl": 1887436800
+    },
+    {
+     "url": "fr-mapa-2026-12-11.mobk.xz.01",
+     "dl": 39862260
+    }
+   ]
   },
   "trasy": {
    "plik": "fr-trasy",
    "url": "fr-trasy-2026-12-11.tar.xz",
-   "dl": 1101677932
+   "dl": 1101595992
   },
   "poi": {
    "plik": "fr-poi",
    "url": "fr-poi-2026-12-11.tar.xz",
-   "dl": 139056944
+   "dl": 139176800
   }
  },
  {
@@ -520,17 +530,17 @@
   "mapa": {
    "plik": "gr-mapa",
    "url": "gr-mapa-2026-12-11.mobk.xz",
-   "dl": 217606948
+   "dl": 195475308
   },
   "trasy": {
    "plik": "gr-trasy",
    "url": "gr-trasy-2026-12-11.tar.xz",
-   "dl": 171882232
+   "dl": 171881932
   },
   "poi": {
    "plik": "gr-poi",
    "url": "gr-poi-2026-12-11.tar.xz",
-   "dl": 4441360
+   "dl": 5871140
   }
  },
  {
@@ -552,23 +562,23 @@
   "mapa": {
    "plik": "es-mapa",
    "url": "es-mapa-2026-12-11.mobk.xz",
-   "dl": 888763540
+   "dl": 799353148
   },
   "trasy": {
    "plik": "es-trasy",
    "url": "es-trasy-2026-12-11.tar.xz",
-   "dl": 534681964
+   "dl": 534733320
   },
   "poi": {
    "plik": "es-poi",
    "url": "es-poi-2026-12-11.tar.xz",
-   "dl": 47899936
+   "dl": 47976668
   }
  },
  {
   "kod": "nl",
   "nazwa": "Holandia",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    2.9361,
    50.7475,
@@ -583,18 +593,18 @@
   ],
   "mapa": {
    "plik": "nl-mapa",
-   "url": "nl-mapa-2026-12-10.mobk.xz",
-   "dl": 537162228
+   "url": "nl-mapa-2026-12-11.mobk.xz",
+   "dl": 432664440
   },
   "trasy": {
    "plik": "nl-trasy",
-   "url": "nl-trasy-2026-12-10.tar.xz",
-   "dl": 207406656
+   "url": "nl-trasy-2026-12-11.tar.xz",
+   "dl": 207457984
   },
   "poi": {
    "plik": "nl-poi",
-   "url": "nl-poi-2026-12-10.tar.xz",
-   "dl": 108489248
+   "url": "nl-poi-2026-12-11.tar.xz",
+   "dl": 108517704
   }
  },
  {
@@ -648,17 +658,17 @@
   "mapa": {
    "plik": "is-mapa",
    "url": "is-mapa-2026-12-11.mobk.xz",
-   "dl": 173617616
+   "dl": 112749688
   },
   "trasy": {
    "plik": "is-trasy",
    "url": "is-trasy-2026-12-11.tar.xz",
-   "dl": 9708384
+   "dl": 9707620
   },
   "poi": {
    "plik": "is-poi",
    "url": "is-poi-2026-12-11.tar.xz",
-   "dl": 1163144
+   "dl": 1168484
   }
  },
  {
@@ -680,17 +690,17 @@
   "mapa": {
    "plik": "xk-mapa",
    "url": "xk-mapa-2026-12-11.mobk.xz",
-   "dl": 49485100
+   "dl": 27433012
   },
   "trasy": {
    "plik": "xk-trasy",
    "url": "xk-trasy-2026-12-11.tar.xz",
-   "dl": 23600052
+   "dl": 23597000
   },
   "poi": {
    "plik": "xk-poi",
    "url": "xk-poi-2026-12-11.tar.xz",
-   "dl": 4122064
+   "dl": 4227400
   }
  },
  {
@@ -712,17 +722,17 @@
   "mapa": {
    "plik": "li-mapa",
    "url": "li-mapa-2026-12-11.mobk.xz",
-   "dl": 22798160
+   "dl": 5662308
   },
   "trasy": {
    "plik": "li-trasy",
    "url": "li-trasy-2026-12-11.tar.xz",
-   "dl": 15130404
+   "dl": 15121040
   },
   "poi": {
    "plik": "li-poi",
    "url": "li-poi-2026-12-11.tar.xz",
-   "dl": 2759824
+   "dl": 2761044
   }
  },
  {
@@ -760,7 +770,7 @@
  {
   "kod": "lu",
   "nazwa": "Luksemburg",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    5.733,
    49.4455,
@@ -775,18 +785,18 @@
   ],
   "mapa": {
    "plik": "lu-mapa",
-   "url": "lu-mapa-2026-12-10.mobk.xz",
-   "dl": 60635956
+   "url": "lu-mapa-2026-12-11.mobk.xz",
+   "dl": 33734316
   },
   "trasy": {
    "plik": "lu-trasy",
-   "url": "lu-trasy-2026-12-10.tar.xz",
-   "dl": 26274204
+   "url": "lu-trasy-2026-12-11.tar.xz",
+   "dl": 26283336
   },
   "poi": {
    "plik": "lu-poi",
-   "url": "lu-poi-2026-12-10.tar.xz",
-   "dl": 5008812
+   "url": "lu-poi-2026-12-11.tar.xz",
+   "dl": 5010836
   }
  },
  {
@@ -808,17 +818,17 @@
   "mapa": {
    "plik": "lv-mapa",
    "url": "lv-mapa-2026-12-11.mobk.xz",
-   "dl": 175148768
+   "dl": 116416932
   },
   "trasy": {
    "plik": "lv-trasy",
    "url": "lv-trasy-2026-12-11.tar.xz",
-   "dl": 46658392
+   "dl": 46573080
   },
   "poi": {
    "plik": "lv-poi",
    "url": "lv-poi-2026-12-11.tar.xz",
-   "dl": 5862596
+   "dl": 5908400
   }
  },
  {
@@ -840,17 +850,17 @@
   "mapa": {
    "plik": "mk-mapa",
    "url": "mk-mapa-2026-12-11.mobk.xz",
-   "dl": 53581072
+   "dl": 31299864
   },
   "trasy": {
    "plik": "mk-trasy",
    "url": "mk-trasy-2026-12-11.tar.xz",
-   "dl": 25548276
+   "dl": 25549676
   },
   "poi": {
    "plik": "mk-poi",
    "url": "mk-poi-2026-12-11.tar.xz",
-   "dl": 1784136
+   "dl": 1991016
   }
  },
  {
@@ -872,17 +882,17 @@
   "mapa": {
    "plik": "mt-mapa",
    "url": "mt-mapa-2026-12-11.mobk.xz",
-   "dl": 13806420
+   "dl": 4681000
   },
   "trasy": {
    "plik": "mt-trasy",
    "url": "mt-trasy-2026-12-11.tar.xz",
-   "dl": 2850316
+   "dl": 2846280
   },
   "poi": {
    "plik": "mt-poi",
    "url": "mt-poi-2026-12-11.tar.xz",
-   "dl": 310632
+   "dl": 317732
   }
  },
  {
@@ -904,17 +914,17 @@
   "mapa": {
    "plik": "md-mapa",
    "url": "md-mapa-2026-12-11.mobk.xz",
-   "dl": 85880828
+   "dl": 64002860
   },
   "trasy": {
    "plik": "md-trasy",
    "url": "md-trasy-2026-12-11.tar.xz",
-   "dl": 40837812
+   "dl": 40837900
   },
   "poi": {
    "plik": "md-poi",
    "url": "md-poi-2026-12-11.tar.xz",
-   "dl": 11943876
+   "dl": 12103096
   }
  },
  {
@@ -936,17 +946,17 @@
   "mapa": {
    "plik": "mc-mapa",
    "url": "mc-mapa-2026-12-11.mobk.xz",
-   "dl": 7054708
+   "dl": 1382828
   },
   "trasy": {
    "plik": "mc-trasy",
    "url": "mc-trasy-2026-12-11.tar.xz",
-   "dl": 3943972
+   "dl": 3942724
   },
   "poi": {
    "plik": "mc-poi",
    "url": "mc-poi-2026-12-11.tar.xz",
-   "dl": 657952
+   "dl": 658608
   }
  },
  {
@@ -968,27 +978,17 @@
   "mapa": {
    "plik": "de-mapa",
    "url": "de-mapa-2026-12-11.mobk.xz",
-   "dl": 2100823416,
-   "czesci": [
-    {
-     "url": "de-mapa-2026-12-11.mobk.xz.00",
-     "dl": 1887436800
-    },
-    {
-     "url": "de-mapa-2026-12-11.mobk.xz.01",
-     "dl": 213386616
-    }
-   ]
+   "dl": 1812406500
   },
   "trasy": {
    "plik": "de-trasy",
    "url": "de-trasy-2026-12-11.tar.xz",
-   "dl": 1178539884
+   "dl": 1178514976
   },
   "poi": {
    "plik": "de-poi",
    "url": "de-poi-2026-12-11.tar.xz",
-   "dl": 281379144
+   "dl": 281375660
   }
  },
  {
@@ -1010,17 +1010,17 @@
   "mapa": {
    "plik": "no-mapa",
    "url": "no-mapa-2026-12-11.mobk.xz",
-   "dl": 1390044036
+   "dl": 1271990692
   },
   "trasy": {
    "plik": "no-trasy",
    "url": "no-trasy-2026-12-11.tar.xz",
-   "dl": 160343324
+   "dl": 160402304
   },
   "poi": {
    "plik": "no-poi",
    "url": "no-poi-2026-12-11.tar.xz",
-   "dl": 25433068
+   "dl": 25447904
   }
  },
  {
@@ -1042,17 +1042,17 @@
   "mapa": {
    "plik": "pl-mapa",
    "url": "pl-mapa-2026-12-11.mobk.xz",
-   "dl": 1174735584
+   "dl": 1019376132
   },
   "trasy": {
    "plik": "pl-trasy",
    "url": "pl-trasy-2026-12-11.tar.xz",
-   "dl": 457925584
+   "dl": 457870080
   },
   "poi": {
    "plik": "pl-poi",
    "url": "pl-poi-2026-12-11.tar.xz",
-   "dl": 109424248
+   "dl": 109418500
   }
  },
  {
@@ -1074,17 +1074,17 @@
   "mapa": {
    "plik": "pt-mapa",
    "url": "pt-mapa-2026-12-11.mobk.xz",
-   "dl": 271634600
+   "dl": 240524176
   },
   "trasy": {
    "plik": "pt-trasy",
    "url": "pt-trasy-2026-12-11.tar.xz",
-   "dl": 163987800
+   "dl": 163981340
   },
   "poi": {
    "plik": "pt-poi",
    "url": "pt-poi-2026-12-11.tar.xz",
-   "dl": 12879480
+   "dl": 12894868
   }
  },
  {
@@ -1106,17 +1106,17 @@
   "mapa": {
    "plik": "ro-mapa",
    "url": "ro-mapa-2026-12-11.mobk.xz",
-   "dl": 356894316
+   "dl": 299356936
   },
   "trasy": {
    "plik": "ro-trasy",
    "url": "ro-trasy-2026-12-11.tar.xz",
-   "dl": 138430344
+   "dl": 138427096
   },
   "poi": {
    "plik": "ro-poi",
    "url": "ro-poi-2026-12-11.tar.xz",
-   "dl": 20677724
+   "dl": 20677240
   }
  },
  {
@@ -1138,23 +1138,23 @@
   "mapa": {
    "plik": "rs-mapa",
    "url": "rs-mapa-2026-12-11.mobk.xz",
-   "dl": 204572884
+   "dl": 153691552
   },
   "trasy": {
    "plik": "rs-trasy",
    "url": "rs-trasy-2026-12-11.tar.xz",
-   "dl": 88370520
+   "dl": 88370936
   },
   "poi": {
    "plik": "rs-poi",
    "url": "rs-poi-2026-12-11.tar.xz",
-   "dl": 27521396
+   "dl": 27521248
   }
  },
  {
   "kod": "sk",
   "nazwa": "Słowacja",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    16.8307,
    47.7265,
@@ -1169,18 +1169,18 @@
   ],
   "mapa": {
    "plik": "sk-mapa",
-   "url": "sk-mapa-2026-12-10.mobk.xz",
-   "dl": 268913056
+   "url": "sk-mapa-2026-12-11.mobk.xz",
+   "dl": 172754348
   },
   "trasy": {
    "plik": "sk-trasy",
-   "url": "sk-trasy-2026-12-10.tar.xz",
-   "dl": 121024244
+   "url": "sk-trasy-2026-12-11.tar.xz",
+   "dl": 121020592
   },
   "poi": {
    "plik": "sk-poi",
-   "url": "sk-poi-2026-12-10.tar.xz",
-   "dl": 27470112
+   "url": "sk-poi-2026-12-11.tar.xz",
+   "dl": 27533852
   }
  },
  {
@@ -1218,7 +1218,7 @@
  {
   "kod": "ch",
   "nazwa": "Szwajcaria",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    5.9544,
    45.8164,
@@ -1233,18 +1233,18 @@
   ],
   "mapa": {
    "plik": "ch-mapa",
-   "url": "ch-mapa-2026-12-10.mobk.xz",
-   "dl": 377963108
+   "url": "ch-mapa-2026-12-11.mobk.xz",
+   "dl": 261346456
   },
   "trasy": {
    "plik": "ch-trasy",
-   "url": "ch-trasy-2026-12-10.tar.xz",
-   "dl": 215349736
+   "url": "ch-trasy-2026-12-11.tar.xz",
+   "dl": 215323304
   },
   "poi": {
    "plik": "ch-poi",
-   "url": "ch-poi-2026-12-10.tar.xz",
-   "dl": 37177908
+   "url": "ch-poi-2026-12-11.tar.xz",
+   "dl": 37185796
   }
  },
  {
@@ -1266,17 +1266,17 @@
   "mapa": {
    "plik": "se-mapa",
    "url": "se-mapa-2026-12-11.mobk.xz",
-   "dl": 1364294848
+   "dl": 1205427544
   },
   "trasy": {
    "plik": "se-trasy",
    "url": "se-trasy-2026-12-11.tar.xz",
-   "dl": 212839668
+   "dl": 212847300
   },
   "poi": {
    "plik": "se-poi",
    "url": "se-poi-2026-12-11.tar.xz",
-   "dl": 21571316
+   "dl": 21594032
   }
  },
  {
@@ -1298,17 +1298,17 @@
   "mapa": {
    "plik": "tr-mapa",
    "url": "tr-mapa-2026-12-11.mobk.xz",
-   "dl": 481627704
+   "dl": 464919384
   },
   "trasy": {
    "plik": "tr-trasy",
    "url": "tr-trasy-2026-12-11.tar.xz",
-   "dl": 326867012
+   "dl": 326949376
   },
   "poi": {
    "plik": "tr-poi",
    "url": "tr-poi-2026-12-11.tar.xz",
-   "dl": 10073380
+   "dl": 10243284
   }
  },
  {
@@ -1330,17 +1330,17 @@
   "mapa": {
    "plik": "ua-mapa",
    "url": "ua-mapa-2026-12-11.mobk.xz",
-   "dl": 784925068
+   "dl": 716621516
   },
   "trasy": {
    "plik": "ua-trasy",
    "url": "ua-trasy-2026-12-11.tar.xz",
-   "dl": 275190624
+   "dl": 275155232
   },
   "poi": {
    "plik": "ua-poi",
    "url": "ua-poi-2026-12-11.tar.xz",
-   "dl": 24869600
+   "dl": 28827924
   }
  },
  {
@@ -1362,17 +1362,17 @@
   "mapa": {
    "plik": "hu-mapa",
    "url": "hu-mapa-2026-12-11.mobk.xz",
-   "dl": 256041388
+   "dl": 179176656
   },
   "trasy": {
    "plik": "hu-trasy",
    "url": "hu-trasy-2026-12-11.tar.xz",
-   "dl": 136492888
+   "dl": 136503736
   },
   "poi": {
    "plik": "hu-poi",
    "url": "hu-poi-2026-12-11.tar.xz",
-   "dl": 22968416
+   "dl": 22967816
   }
  },
  {
@@ -1394,17 +1394,17 @@
   "mapa": {
    "plik": "gb-mapa",
    "url": "gb-mapa-2026-12-11.mobk.xz",
-   "dl": 1012933888
+   "dl": 900397916
   },
   "trasy": {
    "plik": "gb-trasy",
    "url": "gb-trasy-2026-12-11.tar.xz",
-   "dl": 493110096
+   "dl": 493050384
   },
   "poi": {
    "plik": "gb-poi",
    "url": "gb-poi-2026-12-11.tar.xz",
-   "dl": 72022448
+   "dl": 72072304
   }
  },
  {
@@ -1426,17 +1426,17 @@
   "mapa": {
    "plik": "it-mapa",
    "url": "it-mapa-2026-12-11.mobk.xz",
-   "dl": 1155310692
+   "dl": 1040535356
   },
   "trasy": {
    "plik": "it-trasy",
    "url": "it-trasy-2026-12-11.tar.xz",
-   "dl": 590617712
+   "dl": 590722264
   },
   "poi": {
    "plik": "it-poi",
    "url": "it-poi-2026-12-11.tar.xz",
-   "dl": 74310420
+   "dl": 73362324
   }
  },
  {
@@ -1458,17 +1458,17 @@
   "mapa": {
    "plik": "fo-mapa",
    "url": "fo-mapa-2026-12-11.mobk.xz",
-   "dl": 27349544
+   "dl": 7798952
   },
   "trasy": {
    "plik": "fo-trasy",
    "url": "fo-trasy-2026-12-11.tar.xz",
-   "dl": 1486120
+   "dl": 1483040
   },
   "poi": {
    "plik": "fo-poi",
    "url": "fo-poi-2026-12-11.tar.xz",
-   "dl": 262760
+   "dl": 263456
   }
  }
 ]
