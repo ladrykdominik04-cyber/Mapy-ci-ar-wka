@@ -1186,7 +1186,7 @@
  {
   "kod": "si",
   "nazwa": "Słowenia",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    13.3051,
    45.4208,
@@ -1201,18 +1201,18 @@
   ],
   "mapa": {
    "plik": "si-mapa",
-   "url": "si-mapa-2026-12-10.mobk.xz",
-   "dl": 262880116
+   "url": "si-mapa-2026-12-11.mobk.xz",
+   "dl": 191577632
   },
   "trasy": {
    "plik": "si-trasy",
-   "url": "si-trasy-2026-12-10.tar.xz",
-   "dl": 88138248
+   "url": "si-trasy-2026-12-11.tar.xz",
+   "dl": 88129364
   },
   "poi": {
    "plik": "si-poi",
-   "url": "si-poi-2026-12-10.tar.xz",
-   "dl": 12118028
+   "url": "si-poi-2026-12-11.tar.xz",
+   "dl": 12131244
   }
  },
  {
