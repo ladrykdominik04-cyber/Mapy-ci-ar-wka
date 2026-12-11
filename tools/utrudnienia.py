@@ -306,9 +306,10 @@ def zrodlo_fi():
                     q = c.get('quantity')
                     if 'weight' in sciezka and q and (c.get('unit') or '').lower() in ('t', 'tonni', 'tonnia'):
                         lim['m'] = float(q)
+                okna_ogolne = []
                 if pel or lim:
                     td = an.get('timeAndDuration') or {}
-                    okna = [[iso(td.get('startTime')), iso(td.get('endTime'))]]
+                    okna_ogolne = [[iso(td.get('startTime')), iso(td.get('endTime'))]]
                 for faza in an.get('roadWorkPhases') or []:
                     for r in faza.get('restrictions') or []:
                         rt = r.get('type') or ''
@@ -318,6 +319,8 @@ def zrodlo_fi():
                             okna += okna_fi(faza, teraz)
                 if not pel and not lim:
                     continue
+                if not okna and not any((f2.get('restrictions') or []) for f2 in an.get('roadWorkPhases') or []):
+                    okna = okna_ogolne  # brak godzin pracy w fazach: obowiązuje cały okres
                 if not okna:
                     continue  # zamknięcie tylko w godzinach pracy, a w najbliższych dniach ich nie ma
                 kier = ((an.get('locationDetails') or {}).get('roadAddressLocation') or {}).get('direction')
