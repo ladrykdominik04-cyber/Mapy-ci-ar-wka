@@ -61,7 +61,7 @@ jobs:
           curl -sSL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
           java -Xmx10g -jar planetiler.jar --osm-path=slim.osm.pbf --download --download-dir=/mnt/w/src --output=mapa.pmtiles --force --tmpdir=/mnt/tmp --compress-temp
           rm -rf src /mnt/tmp/*
-          python3 $GITHUB_WORKSPACE/tools/pakuj_mape.py mapa.pmtiles ${{ inputs.kod }}-mapa.mobk "$(python3 -c "import json;d=json.load(open('bufor.poly.json'));d['kraj']='${{ inputs.kod }}';print(json.dumps(d))")"
+          POLY_KRAJU=kraj.poly python3 $GITHUB_WORKSPACE/tools/pakuj_mape.py mapa.pmtiles ${{ inputs.kod }}-mapa.mobk "$(python3 -c "import json;d=json.load(open('bufor.poly.json'));d['kraj']='${{ inputs.kod }}';print(json.dumps(d))")"
           xz -9 -T0 ${{ inputs.kod }}-mapa.mobk
       - name: Trasy
         working-directory: /mnt/w
