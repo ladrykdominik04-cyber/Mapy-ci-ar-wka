@@ -1,0 +1,22 @@
+name: Zamknięcia dróg (co noc)
+on:
+  schedule:
+    - cron: '41 1 * * *'   # codziennie ok. 2:41 czasu polskiego
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: utrudnienia, cancel-in-progress: false }
+jobs:
+  pobierz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pobierz zamknięcia
+        run: python3 tools/utrudnienia.py utrudnienia/zamkniecia.json
+      - name: Zapisz w repozytorium
+        run: |
+          git config user.email bot@mobilki && git config user.name "Mobilki bot"
+          git add utrudnienia/zamkniecia.json
+          git diff --cached --quiet && { echo "bez zmian"; exit 0; }
+          git commit -qm "Zamknięcia dróg $(date -u +%F)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 10; done
