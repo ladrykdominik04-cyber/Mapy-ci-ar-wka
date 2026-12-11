@@ -4,7 +4,7 @@ utrudnienia/zamkniecia.json dla aplikacji.
 
 Format wyjścia:
 {"v": "2026-12-11T02:00:00Z",
- "z": [{"k": "de", "t": "pelne"|"zjazd", "n": "A7 Kassel -> Hannover", "od": unix|null, "do": unix|null,
+ "z": [{"k": "de", "t": "pelne"|"zjazd"|"tir" (zamknięte dla ciężarówek), "n": "A7 Kassel -> Hannover", "od": unix|null, "do": unix|null,
         "p": [[lon, lat, kurs], ...]}]}
 p: 1-3 punkty na zamkniętym odcinku z kierunkiem jazdy (stopnie), żeby zamknąć tylko jedną jezdnię.
 
@@ -12,7 +12,7 @@ p: 1-3 punkty na zamkniętym odcinku z kierunkiem jazdy (stopnie), żeby zamkną
 - de: Die Autobahn GmbH (verkehr.autobahn.de), bez klucza, tylko autostrady.
 Każde źródło jest w osobnej funkcji; błąd jednego nie psuje reszty.
 """
-import json, math, re, sys, time, urllib.request
+import json, math, os, re, sys, time, urllib.request
 from datetime import datetime, timezone
 
 UA = {'User-Agent': 'HusariaNavi/1.0 (github.com/ladrykdominik04-cyber/Mapy-ci-ar-wka)'}
@@ -81,7 +81,7 @@ def zrodlo_de():
         for it in j.get('closure', []):
             dt = it.get('display_type', '')
             typy[dt] = typy.get(dt, 0) + 1
-            if dt not in ('CLOSURE', 'CLOSURE_ENTRY_EXIT'):
+            if dt not in ('CLOSURE', 'CLOSURE_ENTRY_EXIT') and not dt.startswith('CLOSURE_LOAD'):
                 continue
             geo = (it.get('geometry') or {}).get('coordinates') or []
             if geo and isinstance(geo[0][0], list):  # MultiLineString
@@ -105,7 +105,7 @@ def zrodlo_de():
                 except Exception:
                     pass
             nazwa = ' '.join(x for x in [it.get('title', ''), it.get('subtitle', '')] if x).strip()
-            out.append({'k': 'de', 't': 'pelne' if dt == 'CLOSURE' else 'zjazd', 'n': nazwa[:120],
+            out.append({'k': 'de', 't': 'pelne' if dt == 'CLOSURE' else ('tir' if dt.startswith('CLOSURE_LOAD') else 'zjazd'), 'n': nazwa[:120],
                         'od': od, 'do': do, 'p': p})
         time.sleep(0.2)
     print('de: dróg', len(drogi), 'typy', typy, 'zapisane', len(out))
@@ -126,6 +126,7 @@ def main(dst):
     if not ok:
         print('Żadne źródło nie odpowiedziało: nie nadpisuję pliku (żeby nie skasować ostatnich dobrych).')
         return 1
+    os.makedirs(os.path.dirname(dst) or '.', exist_ok=True)
     json.dump({'v': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'z': wszystko},
               open(dst, 'w'), ensure_ascii=False, separators=(',', ':'))
     print('zapisano', len(wszystko), 'zamknięć do', dst)
