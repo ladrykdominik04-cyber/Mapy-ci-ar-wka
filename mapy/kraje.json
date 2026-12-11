@@ -340,6 +340,38 @@
   }
  },
  {
+  "kod": "is",
+  "nazwa": "Islandia",
+  "v": "2026-12-11",
+  "core": [
+   -25.7,
+   62.8455,
+   -12.4171,
+   67.5008
+  ],
+  "bounds": [
+   -26.0,
+   62.5455,
+   -12.1171,
+   67.8008
+  ],
+  "mapa": {
+   "plik": "is-mapa",
+   "url": "is-mapa-2026-12-11.mobk.xz",
+   "dl": 173617616
+  },
+  "trasy": {
+   "plik": "is-trasy",
+   "url": "is-trasy-2026-12-11.tar.xz",
+   "dl": 9708384
+  },
+  "poi": {
+   "plik": "is-poi",
+   "url": "is-poi-2026-12-11.tar.xz",
+   "dl": 1163144
+  }
+ },
+ {
   "kod": "lt",
   "nazwa": "Litwa",
   "v": "2026-12-10",
@@ -433,6 +465,38 @@
    "plik": "lv-poi",
    "url": "lv-poi-2026-12-10.tar.xz",
    "dl": 5860640
+  }
+ },
+ {
+  "kod": "mc",
+  "nazwa": "Monako",
+  "v": "2026-12-11",
+  "core": [
+   7.4086,
+   43.4838,
+   7.5957,
+   43.7529
+  ],
+  "bounds": [
+   7.1138,
+   43.1847,
+   7.8918,
+   44.0529
+  ],
+  "mapa": {
+   "plik": "mc-mapa",
+   "url": "mc-mapa-2026-12-11.mobk.xz",
+   "dl": 7054708
+  },
+  "trasy": {
+   "plik": "mc-trasy",
+   "url": "mc-trasy-2026-12-11.tar.xz",
+   "dl": 3943972
+  },
+  "poi": {
+   "plik": "mc-poi",
+   "url": "mc-poi-2026-12-11.tar.xz",
+   "dl": 657952
   }
  },
  {
@@ -753,6 +817,38 @@
    "plik": "it-poi",
    "url": "it-poi-2026-12-11.tar.xz",
    "dl": 74310420
+  }
+ },
+ {
+  "kod": "fo",
+  "nazwa": "Wyspy Owcze",
+  "v": "2026-12-11",
+  "core": [
+   -8.6902,
+   60.8663,
+   -5.5151,
+   62.9052
+  ],
+  "bounds": [
+   -8.989,
+   60.5664,
+   -5.2191,
+   63.2049
+  ],
+  "mapa": {
+   "plik": "fo-mapa",
+   "url": "fo-mapa-2026-12-11.mobk.xz",
+   "dl": 27349544
+  },
+  "trasy": {
+   "plik": "fo-trasy",
+   "url": "fo-trasy-2026-12-11.tar.xz",
+   "dl": 1486120
+  },
+  "poi": {
+   "plik": "fo-poi",
+   "url": "fo-poi-2026-12-11.tar.xz",
+   "dl": 262760
   }
  }
 ]
