@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths: ['cloudflare/zamkniecia/**', '.github/workflows/cloudflare.yml']
   workflow_dispatch:
-permissions: { contents: read }
+permissions: { contents: write }
 concurrency: { group: cloudflare, cancel-in-progress: false }
 jobs:
   test:
@@ -64,3 +64,14 @@ jobs:
           echo "ADRES: $U/zamkniecia.json"
           for i in 1 2 3 4 5 6; do sleep 20; N=$(curl -s "$U/zamkniecia.json" | jq '.z|length'); echo "pozycji: $N"; [ "${N:-0}" -gt 0 ] && break; done
           curl -s "$U/stan"; echo
+      - name: Zapisz adres dla aplikacji
+        if: steps.k.outputs.jest == '1'
+        run: |
+          mkdir -p utrudnienia
+          echo "{\"url\":\"https://husaria-zamkniecia.$SUB.workers.dev/zamkniecia.json\"}" > utrudnienia/adres.json
+          cat utrudnienia/adres.json
+          git config user.email bot@mobilki && git config user.name "Mobilki bot"
+          git add utrudnienia/adres.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Adres serwera zamknięć"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 10; done
