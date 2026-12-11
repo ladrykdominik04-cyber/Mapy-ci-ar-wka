@@ -1,0 +1,263 @@
+// Husaria Navi: zamknięcia dróg od drogowców, odświeżane co 5 minut (Cloudflare Workers, Cron Trigger).
+// GET /zamkniecia.json -> {"v": czas, "z": [...]}   (format jak tools/utrudnienia.py)
+// GET /stan            -> stan każdego źródła (kiedy ostatnio się udało, ile pozycji, błąd)
+//
+// Pozycja z: {k: kraj, t: "pelne"|"zjazd"|"tir"|"lim", n: nazwa, w: [[od, do], ...] (unix, null = nieznane; [] = trwa),
+//             p: [[lon, lat, kurs|null], ...], g?: {m: tony, n: nacisk osi t, h: wys. m, s: szer. m, l: dł. m}}
+// Każde źródło osobno: jeśli jedno padnie, zostają jego ostatnie dobre dane (do 24 h).
+
+const UA = { 'User-Agent': 'HusariaNavi/1.0 (+https://github.com/ladrykdominik04-cyber/Mapy-ci-ar-wka)' };
+const ZRODLA = { de: zrodloDe, lt: zrodloLt, es: zrodloEs, fi: zrodloFi };
+
+export default {
+  async scheduled(ev, env, ctx) { ctx.waitUntil(odswiez(env)); },
+  async fetch(req, env, ctx) {
+    const u = new URL(req.url);
+    const nag = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8' };
+    if (u.pathname === '/zamkniecia.json') {
+      const t = await env.KV.get('z');
+      if (!t) { ctx.waitUntil(odswiez(env)); return new Response('{"v":null,"z":[]}', { headers: nag }); }
+      return new Response(t, { headers: { ...nag, 'Cache-Control': 'public, max-age=60' } });
+    }
+    if (u.pathname === '/stan') return new Response((await env.KV.get('stan')) || '{}', { headers: nag });
+    return new Response('Husaria Navi: /zamkniecia.json, /stan', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  },
+};
+
+export async function odswiez(env) {
+  const teraz = Math.floor(Date.now() / 1000);
+  const stan = JSON.parse((await env.KV.get('stan')) || '{}');
+  const wyniki = await Promise.allSettled(Object.entries(ZRODLA).map(async ([k, f]) => [k, await f(teraz)]));
+  let wszystko = [];
+  for (let i = 0; i < wyniki.length; i++) {
+    const k = Object.keys(ZRODLA)[i], r = wyniki[i];
+    if (r.status === 'fulfilled' && Array.isArray(r.value[1])) {
+      const lista = r.value[1];
+      await env.KV.put('src:' + k, JSON.stringify({ t: teraz, z: lista }));
+      stan[k] = { ok: teraz, ile: lista.length, blad: null };
+      wszystko = wszystko.concat(lista);
+    } else {
+      stan[k] = { ...(stan[k] || {}), blad: String(r.reason && r.reason.message || r.reason).slice(0, 200), proba: teraz };
+      const stare = JSON.parse((await env.KV.get('src:' + k)) || 'null');
+      if (stare && teraz - stare.t < 24 * 3600) wszystko = wszystko.concat(stare.z);
+    }
+  }
+  const z = filtruj(wszystko, teraz);
+  await env.KV.put('z', JSON.stringify({ v: new Date(teraz * 1000).toISOString().slice(0, 19) + 'Z', z }));
+  await env.KV.put('stan', JSON.stringify(stan));
+  return { z, stan };
+}
+
+// okna: bez zakończonych i bez zaczynających się później niż za 48 h; bez duplikatów
+export function filtruj(lista, teraz) {
+  const out = [], byly = new Set();
+  for (const z of lista) {
+    if (!z.p || !z.p.length) continue;
+    const klucz = z.n + '|' + z.p[0][0] + ',' + z.p[0][1];
+    if (byly.has(klucz)) continue;
+    byly.add(klucz);
+    if (z.w && z.w.length) {
+      z.w = z.w.filter(o => !(o[1] && o[1] < teraz) && !(o[0] && o[0] > teraz + 48 * 3600));
+      if (!z.w.length) continue;
+    }
+    out.push(z);
+  }
+  return out;
+}
+
+// ---------- wspólne ----------
+async function pobierz(url, typ = 'json', proby = 3) {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(url, { headers: UA, cf: { cacheTtl: 0 } });
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+      return typ === 'json' ? await r.json() : await r.text();
+    } catch (e) {
+      if (i >= proby - 1) throw e;
+      await new Promise(s => setTimeout(s, 1500 * (i + 1)));
+    }
+  }
+}
+const R = Math.PI / 180;
+function kurs(a, b) {
+  const y = Math.sin((b[0] - a[0]) * R) * Math.cos(b[1] * R);
+  const x = Math.cos(a[1] * R) * Math.sin(b[1] * R) - Math.sin(a[1] * R) * Math.cos(b[1] * R) * Math.cos((b[0] - a[0]) * R);
+  return Math.round((Math.atan2(y, x) / R + 360) % 360);
+}
+// do 3 punktów (25%, 50%, 75% linii) z kursem jazdy
+function punkty(coords, zKursem = true) {
+  const c = coords.filter(x => x && x.length >= 2).map(x => [+x[0], +x[1]]);
+  if (c.length < 2) return [];
+  const n = c.length, f = n < 4 ? [0.5] : [0.25, 0.5, 0.75];
+  return f.map(q => {
+    const i = Math.min(n - 2, Math.max(0, Math.floor(q * (n - 1)))), a = c[i], b = c[i + 1];
+    return [+((a[0] + b[0]) / 2).toFixed(6), +((a[1] + b[1]) / 2).toFixed(6), zKursem ? kurs(a, b) : null];
+  });
+}
+const iso = s => { if (!s) return null; const t = Date.parse(s); return isNaN(t) ? null : Math.floor(t / 1000); };
+// czas lokalny w strefie tz -> unix
+function lokalnie(y, mo, d, h, mi, tz) {
+  const zgad = Date.UTC(y, mo - 1, d, h, mi) / 1000;
+  const P = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+    .formatToParts(new Date(zgad * 1000)).forEach(x => P[x.type] = +x.value);
+  const off = (Date.UTC(P.year, P.month - 1, P.day, P.hour % 24, P.minute) / 1000) - zgad;
+  return zgad - off;
+}
+async function poKolei(lista, ile, f) {
+  const out = []; let i = 0;
+  await Promise.all(Array.from({ length: ile }, async () => { while (i < lista.length) { const j = i++; out[j] = await f(lista[j]); } }));
+  return out;
+}
+
+// ---------- Niemcy: Die Autobahn GmbH (verkehr.autobahn.de), autostrady ----------
+function oknaDe(desc) {
+  const D = '(\\d{2})\\.(\\d{2})\\.(\\d{2,4})', H = '(\\d{1,2}):(\\d{2})';
+  const ts = (d, m, y, h, mi) => lokalnie(+y + (y.length === 2 ? 2000 : 0), +m, +d, +h === 24 ? 23 : +h, +h === 24 ? 59 : +mi, 'Europe/Berlin') + (+h === 24 ? 60 : 0);
+  const out = []; let beg = null, end = null;
+  for (const linia of desc || []) {
+    const s = String(linia);
+    for (const m of s.matchAll(new RegExp(D + '\\s+(?:von\\s+)?' + H + '\\s+bis\\s+(?:zum\\s+)?' + D + '\\s+(?:um\\s+)?' + H, 'g')))
+      out.push([ts(m[1], m[2], m[3], m[4], m[5]), ts(m[6], m[7], m[8], m[9], m[10])]);
+    for (const m of s.matchAll(new RegExp(D + '\\s+von\\s+' + H + '\\s+bis\\s+' + H + '(?!\\S*\\.\\d)', 'g'))) {
+      const a = ts(m[1], m[2], m[3], m[4], m[5]); let b = ts(m[1], m[2], m[3], m[6], m[7]);
+      if (b <= a) b += 86400;
+      if (!out.some(o => o[0] === a)) out.push([a, b]);
+    }
+    let m = s.match(new RegExp('Beginn:\\s*' + D + '\\s*um\\s*' + H)); if (m) beg = ts(m[1], m[2], m[3], m[4], m[5]);
+    m = s.match(new RegExp('Ende:\\s*' + D + '\\s*um\\s*' + H)); if (m) end = ts(m[1], m[2], m[3], m[4], m[5]);
+  }
+  if (!out.length && (beg || end)) out.push([beg, end]);
+  return out;
+}
+async function zrodloDe() {
+  const baza = 'https://verkehr.autobahn.de/o/autobahn';
+  const drogi = ((await pobierz(baza + '/')).roads || []).map(d => d.trim()).filter(Boolean);
+  const out = []; let bledy = 0;
+  await poKolei(drogi, 8, async d => {
+    let j; try { j = await pobierz(`${baza}/${encodeURIComponent(d)}/services/closure`, 'json', 2); } catch (e) { bledy++; return; }
+    for (const it of j.closure || []) {
+      const dt = it.display_type || '';
+      if (!['CLOSURE', 'CLOSURE_ENTRY_EXIT'].includes(dt) && !dt.startsWith('CLOSURE_LOAD')) continue;
+      let geo = (it.geometry || {}).coordinates || [];
+      if (geo.length && Array.isArray(geo[0][0])) geo = geo.reduce((a, b) => b.length > a.length ? b : a, []);
+      let p = punkty(geo);
+      if (!p.length) { const q = String(it.point || '').split(',').map(Number); if (q.length >= 2 && !isNaN(q[0])) p = [[q[0], q[1], null]]; else continue; }
+      if (dt === 'CLOSURE_ENTRY_EXIT') p = p.slice(0, 1);
+      let w = oknaDe(it.description);
+      const przyszle = it.future === true || it.future === 'true';
+      if (!w.length && przyszle) continue;  // przyszłe bez godzin: nie blokujemy na zapas
+      if (!w.length && it.startTimestamp) w = [[iso(it.startTimestamp), null]];
+      out.push({ k: 'de', t: dt === 'CLOSURE' ? 'pelne' : dt.startsWith('CLOSURE_LOAD') ? 'tir' : 'zjazd',
+        n: [it.title, it.subtitle].filter(Boolean).join(' ').trim().slice(0, 120), w, p });
+    }
+  });
+  if (bledy > drogi.length / 2) throw new Error('de: za dużo błędów ' + bledy + '/' + drogi.length);
+  return out;
+}
+
+// ---------- Litwa: restrictions.eismoinfo.lt (Via Lietuva) ----------
+async function zrodloLt() {
+  const j = await pobierz('https://restrictions.eismoinfo.lt/');
+  const out = [];
+  const KL = { weightLimit: 'm', heightLimit: 'h', widthLimit: 's', axleLoadLimit: 'n', axleWeightLimit: 'n', lengthLimit: 'l' };
+  for (const it of j) {
+    const loc = it.location || {}, nums = String(loc.polyline || '').trim().split(/\s+/).map(Number);
+    const coords = []; for (let i = 0; i + 1 < nums.length; i += 2) coords.push([nums[i + 1], nums[i]]);  // "lat lon"
+    if (coords.length < 2) continue;
+    let pel = false; const g = {};
+    for (const r of it.restrictions || []) {
+      const tt = r.transportType || 'All';
+      if (!['All', 'HGV', 'Heavy', 'Truck', 'Trucks', 'heavyGoodsVehicle'].includes(tt)) continue;
+      if (r.restrictionType === 'roadClosed') pel = true;
+      else if (r.value && KL[r.restrictionType]) g[KL[r.restrictionType]] = +r.value;
+    }
+    if (!pel && !Object.keys(g).length) continue;
+    const d = loc.direction || '';
+    const p = ['POSITIVE', 'FORWARD', 'ONE_DIRECTION'].includes(d) ? punkty(coords) : ['NEGATIVE', 'BACKWARD'].includes(d) ? punkty(coords.slice().reverse()) : punkty(coords, false);
+    const z = { k: 'lt', t: pel ? 'pelne' : 'lim', n: ((it.shortDescription || '') + ' ' + (loc.street || '')).trim().slice(0, 120), w: [[iso(it.startTime), iso(it.endTime)]], p };
+    if (!pel) z.g = g;
+    out.push(z);
+  }
+  return out;
+}
+
+// ---------- Hiszpania: DGT DATEX II v3.6 (bez Kraju Basków i Katalonii) ----------
+async function zrodloEs() {
+  const x = await pobierz('https://nap.dgt.es/datex2/v3/dgt/SituationPublication/datex2_v36.xml', 'text');
+  const tag = (s, n) => { const m = s.match(new RegExp('<(?:\\w+:)?' + n + '\\b[^>]*>([^<]*)<')); return m ? m[1].trim() : ''; };
+  const blok = (s, n) => { const m = s.match(new RegExp('<(?:\\w+:)?' + n + '\\b[\\s\\S]*?</(?:\\w+:)?' + n + '>')); return m ? m[0] : ''; };
+  const out = [];
+  for (const m of x.matchAll(/<(?:\w+:)?situationRecord\b[\s\S]*?<\/(?:\w+:)?situationRecord>/g)) {
+    const sr = m[0], mt = tag(sr, 'roadOrCarriagewayOrLaneManagementType');
+    if (mt !== 'roadClosed' && mt !== 'carriagewayClosures') continue;
+    const vt = [...sr.matchAll(/<(?:\w+:)?vehicleType>([^<]*)</g)].map(v => v[1]);
+    if (vt.length && !vt.some(v => ['anyVehicle', 'lorry', 'heavyGoodsVehicle', 'articulatedVehicle', 'goodsVehicle'].includes(v))) continue;
+    if (tag(sr, 'validityStatus') === 'suspended') continue;
+    const pt = n => { const b = blok(sr, n); const la = tag(b, 'latitude'), lo = tag(b, 'longitude'); return la && lo ? [+lo, +la] : null; };
+    const a = pt('from'), b = pt('to');
+    if (!a || !b) continue;
+    const kier = tag(sr, 'tpegDirectionRoad') || tag(sr, 'tpegDirection'), obie = ['both', 'allDirections', 'bothWays', ''].includes(kier);
+    if (mt === 'carriagewayClosures' && obie) continue;  // jedna jezdnia, ale nie wiadomo która
+    const coords = [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b];
+    out.push({ k: 'es', t: 'pelne', n: (tag(sr, 'roadName') + ' ' + tag(sr, 'municipality')).trim().slice(0, 120),
+      w: [[iso(tag(sr, 'overallStartTime')), iso(tag(sr, 'overallEndTime'))]], p: punkty(coords, !obie) });
+  }
+  return out;
+}
+
+// ---------- Finlandia: Digitraffic (Fintraffic), Simple JSON ----------
+const DNI_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function oknaFi(faza, teraz) {
+  const td = faza.timeAndDuration || {}, a = iso(td.startTime), b = iso(td.endTime), wh = faza.workingHours || [];
+  if (!wh.length) return [[a, b]];
+  const out = [];
+  for (let dz = -1; dz < 3; dz++) {
+    const P = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Helsinki', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'long' })
+      .formatToParts(new Date((teraz + dz * 86400) * 1000)).forEach(x => P[x.type] = x.value);
+    for (const w of wh) {
+      if (w.weekday !== P.weekday) continue;
+      const [h1, m1] = String(w.startTime || '').split(':').map(Number), [h2, m2] = String(w.endTime || '').split(':').map(Number);
+      if (isNaN(h1) || isNaN(h2)) continue;
+      const s = lokalnie(+P.year, +P.month, +P.day, h1, m1, 'Europe/Helsinki');
+      let e = lokalnie(+P.year, +P.month, +P.day, h2 % 24, m2, 'Europe/Helsinki'); if (e <= s) e += 86400;
+      if ((a == null || e >= a) && (b == null || s <= b)) out.push([Math.max(s, a ?? s), Math.min(e, b ?? e)]);
+    }
+  }
+  return out;
+}
+async function zrodloFi(teraz) {
+  const out = [];
+  for (const sc of ['roadworks', 'traffic-announcements', 'weight-restrictions']) {
+    const j = await pobierz('https://tie.digitraffic.fi/api/traffic-message/v2/' + sc);
+    for (const f of j.features || []) {
+      const g = f.geometry || {};
+      const coords = g.type === 'MultiLineString' ? (g.coordinates || []).reduce((a, b) => b.length > a.length ? b : a, []) : g.type === 'LineString' ? g.coordinates || [] : [];
+      if (coords.length < 2) continue;
+      for (const an of (f.properties || {}).announcements || []) {
+        let pel = false, okna = []; const lim = {};
+        for (const c of an.features || []) {
+          const nm = c.name || '';
+          if (/^tie (on )?suljettu/i.test(nm)) pel = true;
+          if (sc === 'weight-restrictions' && c.quantity && /^(t|tonni|tonnia)$/i.test(c.unit || '')) lim.m = +c.quantity;
+        }
+        const td = an.timeAndDuration || {}, ogolne = [[iso(td.startTime), iso(td.endTime)]];
+        let maFazy = false;
+        for (const faza of an.roadWorkPhases || []) {
+          if ((faza.restrictions || []).length) maFazy = true;
+          if ((faza.restrictions || []).some(r => ['road closed', 'road_closed', 'closed', 'road closure'].includes(String(r.type || '').toLowerCase()))) { pel = true; okna = okna.concat(oknaFi(faza, teraz)); }
+        }
+        if (!pel && !lim.m) continue;
+        if (!okna.length && !maFazy) okna = ogolne;
+        if (!okna.length) continue;  // tylko w godzinach pracy, a w najbliższych dniach ich nie ma
+        const kier = (((an.locationDetails || {}).roadAddressLocation) || {}).direction;
+        const z = { k: 'fi', t: pel ? 'pelne' : 'lim', n: (an.title || '').slice(0, 120), w: okna,
+          p: (!kier || kier === 'both' || kier === 'unknown') ? punkty(coords, false) : punkty(kier === 'pos' ? coords : coords.slice().reverse()) };
+        if (!pel) z.g = lim;
+        out.push(z);
+      }
+    }
+  }
+  return out;
+}

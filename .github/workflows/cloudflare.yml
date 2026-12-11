@@ -1,0 +1,66 @@
+name: Zamknięcia co 5 min (Cloudflare)
+on:
+  push:
+    branches: [main]
+    paths: ['cloudflare/zamkniecia/**', '.github/workflows/cloudflare.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: cloudflare, cancel-in-progress: false }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Test źródeł (jak na serwerze)
+        working-directory: cloudflare/zamkniecia
+        run: node test.mjs
+  wdroz:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Czy są klucze Cloudflare
+        id: k
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Brak sekretów CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID: pomijam wdrożenie."; echo "jest=0" >> $GITHUB_OUTPUT
+          else echo "jest=1" >> $GITHUB_OUTPUT; fi
+      - name: Subdomena workers.dev
+        if: steps.k.outputs.jest == '1'
+        run: |
+          A="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          S=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$A" | jq -r '.result.subdomain // empty')
+          if [ -z "$S" ]; then
+            for n in husaria-navi husaria-navi-pl husarianavi$RANDOM; do
+              S=$(curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" -d "{\"subdomain\":\"$n\"}" "$A" | jq -r '.result.subdomain // empty')
+              [ -n "$S" ] && break
+            done
+          fi
+          echo "Subdomena: $S"; echo "SUB=$S" >> $GITHUB_ENV
+      - name: Przestrzeń KV
+        if: steps.k.outputs.jest == '1'
+        working-directory: cloudflare/zamkniecia
+        run: |
+          A="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/storage/kv/namespaces"
+          ID=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$A?per_page=100" | jq -r '.result[] | select(.title=="husaria-zamkniecia") | .id' | head -1)
+          [ -z "$ID" ] && ID=$(curl -s -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" -d '{"title":"husaria-zamkniecia"}' "$A" | jq -r '.result.id')
+          [ -z "$ID" ] || [ "$ID" = null ] && { echo "Nie udało się utworzyć KV"; exit 1; }
+          sed -i "s/KV_ID/$ID/" wrangler.toml
+      - name: Wdrożenie
+        if: steps.k.outputs.jest == '1'
+        working-directory: cloudflare/zamkniecia
+        run: npx -y wrangler@3 deploy
+      - name: Sprawdzenie
+        if: steps.k.outputs.jest == '1'
+        run: |
+          U="https://husaria-zamkniecia.$SUB.workers.dev"
+          echo "ADRES: $U/zamkniecia.json"
+          for i in 1 2 3 4 5 6; do sleep 20; N=$(curl -s "$U/zamkniecia.json" | jq '.z|length'); echo "pozycji: $N"; [ "${N:-0}" -gt 0 ] && break; done
+          curl -s "$U/stan"; echo
