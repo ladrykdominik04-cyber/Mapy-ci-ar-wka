@@ -55,7 +55,7 @@
  {
   "kod": "bg",
   "nazwa": "Bułgaria",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    22.3487,
    41.2268,
@@ -70,18 +70,18 @@
   ],
   "mapa": {
    "plik": "bg-mapa",
-   "url": "bg-mapa-2026-12-10.mobk.xz",
-   "dl": 182360252
+   "url": "bg-mapa-2026-12-11.mobk.xz",
+   "dl": 182424156
   },
   "trasy": {
    "plik": "bg-trasy",
-   "url": "bg-trasy-2026-12-10.tar.xz",
-   "dl": 81877968
+   "url": "bg-trasy-2026-12-11.tar.xz",
+   "dl": 81882820
   },
   "poi": {
    "plik": "bg-poi",
-   "url": "bg-poi-2026-12-10.tar.xz",
-   "dl": 4553416
+   "url": "bg-poi-2026-12-11.tar.xz",
+   "dl": 5365264
   }
  },
  {
@@ -116,9 +116,41 @@
   }
  },
  {
+  "kod": "cy",
+  "nazwa": "Cypr",
+  "v": "2026-12-11",
+  "core": [
+   31.9524,
+   34.2337,
+   34.9615,
+   36.0032
+  ],
+  "bounds": [
+   31.6526,
+   33.935,
+   35.2566,
+   36.2982
+  ],
+  "mapa": {
+   "plik": "cy-mapa",
+   "url": "cy-mapa-2026-12-11.mobk.xz",
+   "dl": 24462600
+  },
+  "trasy": {
+   "plik": "cy-trasy",
+   "url": "cy-trasy-2026-12-11.tar.xz",
+   "dl": 16796988
+  },
+  "poi": {
+   "plik": "cy-poi",
+   "url": "cy-poi-2026-12-11.tar.xz",
+   "dl": 1013852
+  }
+ },
+ {
   "kod": "cz",
   "nazwa": "Czechy",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    12.0848,
    48.5429,
@@ -133,18 +165,18 @@
   ],
   "mapa": {
    "plik": "cz-mapa",
-   "url": "cz-mapa-2026-12-10.mobk.xz",
-   "dl": 612545324
+   "url": "cz-mapa-2026-12-11.mobk.xz",
+   "dl": 612597400
   },
   "trasy": {
    "plik": "cz-trasy",
-   "url": "cz-trasy-2026-12-10.tar.xz",
-   "dl": 231767652
+   "url": "cz-trasy-2026-12-11.tar.xz",
+   "dl": 231844524
   },
   "poi": {
    "plik": "cz-poi",
-   "url": "cz-poi-2026-12-10.tar.xz",
-   "dl": 52047072
+   "url": "cz-poi-2026-12-11.tar.xz",
+   "dl": 52084520
   }
  },
  {
@@ -534,7 +566,7 @@
  {
   "kod": "pl",
   "nazwa": "Polska",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    13.9902,
    48.9864,
@@ -549,24 +581,24 @@
   ],
   "mapa": {
    "plik": "pl-mapa",
-   "url": "pl-mapa-2026-12-10.mobk.xz",
-   "dl": 1174454804
+   "url": "pl-mapa-2026-12-11.mobk.xz",
+   "dl": 1174735584
   },
   "trasy": {
    "plik": "pl-trasy",
-   "url": "pl-trasy-2026-12-10.tar.xz",
-   "dl": 457848448
+   "url": "pl-trasy-2026-12-11.tar.xz",
+   "dl": 457925584
   },
   "poi": {
    "plik": "pl-poi",
-   "url": "pl-poi-2026-12-10.tar.xz",
-   "dl": 108903120
+   "url": "pl-poi-2026-12-11.tar.xz",
+   "dl": 109424248
   }
  },
  {
   "kod": "ro",
   "nazwa": "Rumunia",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    20.2418,
    43.6125,
@@ -581,24 +613,24 @@
   ],
   "mapa": {
    "plik": "ro-mapa",
-   "url": "ro-mapa-2026-12-10.mobk.xz",
-   "dl": 356869936
+   "url": "ro-mapa-2026-12-11.mobk.xz",
+   "dl": 356894316
   },
   "trasy": {
    "plik": "ro-trasy",
-   "url": "ro-trasy-2026-12-10.tar.xz",
-   "dl": 138406408
+   "url": "ro-trasy-2026-12-11.tar.xz",
+   "dl": 138430344
   },
   "poi": {
    "plik": "ro-poi",
-   "url": "ro-poi-2026-12-10.tar.xz",
-   "dl": 20286112
+   "url": "ro-poi-2026-12-11.tar.xz",
+   "dl": 20677724
   }
  },
  {
   "kod": "rs",
   "nazwa": "Serbia",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    18.8089,
    42.2298,
@@ -613,18 +645,18 @@
   ],
   "mapa": {
    "plik": "rs-mapa",
-   "url": "rs-mapa-2026-12-10.mobk.xz",
-   "dl": 204535084
+   "url": "rs-mapa-2026-12-11.mobk.xz",
+   "dl": 204572884
   },
   "trasy": {
    "plik": "rs-trasy",
-   "url": "rs-trasy-2026-12-10.tar.xz",
-   "dl": 88365196
+   "url": "rs-trasy-2026-12-11.tar.xz",
+   "dl": 88370520
   },
   "poi": {
    "plik": "rs-poi",
-   "url": "rs-poi-2026-12-10.tar.xz",
-   "dl": 26968628
+   "url": "rs-poi-2026-12-11.tar.xz",
+   "dl": 27521396
   }
  },
  {
@@ -758,7 +790,7 @@
  {
   "kod": "hu",
   "nazwa": "Węgry",
-  "v": "2026-12-10",
+  "v": "2026-12-11",
   "core": [
    16.1085,
    45.7321,
@@ -773,18 +805,18 @@
   ],
   "mapa": {
    "plik": "hu-mapa",
-   "url": "hu-mapa-2026-12-10.mobk.xz",
-   "dl": 256029068
+   "url": "hu-mapa-2026-12-11.mobk.xz",
+   "dl": 256041388
   },
   "trasy": {
    "plik": "hu-trasy",
-   "url": "hu-trasy-2026-12-10.tar.xz",
-   "dl": 136489288
+   "url": "hu-trasy-2026-12-11.tar.xz",
+   "dl": 136492888
   },
   "poi": {
    "plik": "hu-poi",
-   "url": "hu-poi-2026-12-10.tar.xz",
-   "dl": 22825832
+   "url": "hu-poi-2026-12-11.tar.xz",
+   "dl": 22968416
   }
  },
  {
