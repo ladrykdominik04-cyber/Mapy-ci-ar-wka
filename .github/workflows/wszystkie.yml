@@ -6,6 +6,7 @@ on:
     inputs:
       tylko: { description: 'kody krajów spacją (puste = wszystkie)', required: false, default: '' }
 permissions: { contents: write }
+concurrency: { group: mapy-wszystkie, cancel-in-progress: false }   # nigdy dwa przebiegi naraz
 jobs:
   lista:
     runs-on: ubuntu-latest
