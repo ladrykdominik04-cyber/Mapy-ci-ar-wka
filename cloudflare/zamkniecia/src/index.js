@@ -287,6 +287,7 @@ export async function trasaTomTom(u, env) {
     vehicleHeight: String(q('h', 4)), vehicleMaxSpeed: String(Math.round(q('v', 90))), key: env.TOMTOM_KEY,
   });
   if (u.searchParams.get('hz') === '1') par.set('vehicleLoadType', 'otherHazmatGeneral');
+  const hd = parseFloat(u.searchParams.get('hd')); if (isFinite(hd)) par.set('vehicleHeading', String(Math.round((hd % 360 + 360) % 360)));  // kierunek jazdy na starcie
   const tun = (u.searchParams.get('tun') || '').toUpperCase();
   if (/^[BCDE]$/.test(tun)) par.set('vehicleAdrTunnelRestrictionCode', tun);
   const av = []; if (u.searchParams.get('tolls') === '1') av.push('tollRoads'); if (u.searchParams.get('ferry') === '1') av.push('ferries'); if (u.searchParams.get('hw') === '1') av.push('motorways');
