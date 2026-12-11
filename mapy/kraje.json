@@ -968,7 +968,7 @@
   "mapa": {
    "plik": "de-mapa",
    "url": "de-mapa-2026-12-11.mobk.xz",
-   "dl": 2100823548,
+   "dl": 2100823416,
    "czesci": [
     {
      "url": "de-mapa-2026-12-11.mobk.xz.00",
@@ -976,19 +976,19 @@
     },
     {
      "url": "de-mapa-2026-12-11.mobk.xz.01",
-     "dl": 213386748
+     "dl": 213386616
     }
    ]
   },
   "trasy": {
    "plik": "de-trasy",
    "url": "de-trasy-2026-12-11.tar.xz",
-   "dl": 1178480032
+   "dl": 1178539884
   },
   "poi": {
    "plik": "de-poi",
    "url": "de-poi-2026-12-11.tar.xz",
-   "dl": 281386492
+   "dl": 281379144
   }
  },
  {
