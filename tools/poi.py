@@ -132,8 +132,14 @@ AM_SKIP = {'bench', 'waste_basket', 'parking_space', 'bicycle_parking', 'vending
 LAND = {'industrial', 'commercial', 'retail'}
 BUD = {'warehouse', 'industrial', 'commercial', 'retail', 'office', 'factory', 'hangar', 'service'}
 
+# cyrylica i greka na litery łacińskie, żeby dało się wyszukać „kyiv”, „thessaloniki” bez polskich znaków (tak samo robi aplikacja)
+TRANS = dict(zip('абвгґдеєжзиіїйклмнопрстуфхцчшщьюяыэёъђјљњћџѓќѕαβγδεζηθικλμνξοπρσςτυφχψωάέήίόύώϊϋΐΰ',
+    ['a','b','v','g','g','d','e','ie','zh','z','i','i','i','i','k','l','m','n','o','p','r','s','t','u','f','kh','ts','ch','sh','shch','','iu','ia','y','e','e','',
+     'dj','j','lj','nj','c','dz','gj','kj','dz','a','v','g','d','e','z','i','th','i','k','l','m','n','x','o','p','r','s','s','t','y','f','ch','ps','o','a','e','i','i','o','y','o','i','y','i','y']))
+
 def norm(t):
-    t = t.lower().replace('ł', 'l').replace('ß', 'ss')
+    t = t.lower().replace('ł', 'l').replace('ß', 'ss').replace('ı', 'i')
+    t = ''.join(TRANS.get(c, c) for c in t)
     t = ''.join(c for c in unicodedata.normalize('NFKD', t) if not unicodedata.combining(c))
     return re.sub(r'[^a-z0-9]+', ' ', t).strip()
 
@@ -176,12 +182,19 @@ class Indeks:
         if not self.wanted(tags):
             return
         name = tags['name']
+        inne = [tags[k] for k in ('name:pl', 'name:en', 'int_name', 'name:latin') if tags.get(k) and tags[k] != name]
+        # nazwa w cyrylicy/grece: pokazujemy polską albo angielską, jeśli jest
+        if inne and not re.search(r'[a-zA-Z]', name):
+            name, inne = inne[0], [name] + inne[1:]
         key = (name, round(lon, 3), round(lat, 3))
         if key in self.seen:
             return
         self.seen.add(key)
         rec = [name, lon, lat, self.label(tags), tags.get('addr:city', '')]
-        for p in {w[:2] for w in norm(name).split() if len(w) >= 2}:
+        inne = list(dict.fromkeys(inne))
+        if inne:
+            rec.append('|'.join(inne))
+        for p in {w[:2] for w in norm(' '.join([name] + inne)).split() if len(w) >= 2}:
             self.n[p].append(rec)
 
     def zapisz(self, dst):

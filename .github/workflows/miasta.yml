@@ -1,0 +1,24 @@
+name: Spisy miejscowości (GeoNames)
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  miasta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Pobranie danych GeoNames
+        run: |
+          mkdir -p /tmp/gn && cd /tmp/gn
+          curl -sSfL --retry 5 --retry-all-errors -O https://download.geonames.org/export/dump/admin1CodesASCII.txt
+          for cc in AT BE BG BY CH CZ DE DK EE ES FI FR GB GR HR HU IE IT LT LU LV MD NL NO PT RO RS SE SI SK UA BA ME MK AL XK LI MC AD SM MT TR CY IS FO; do
+            curl -sSfL --retry 5 --retry-all-errors -O https://download.geonames.org/export/dump/$cc.zip && unzip -oq $cc.zip $cc.txt && rm $cc.zip || echo "brak $cc"
+          done
+      - name: Budowanie spisów
+        run: node tools/build-packs-geonames.js /tmp/gn
+      - name: Zapis
+        run: |
+          git config user.email bot@mobilki && git config user.name "Mobilki bot"
+          git add packs && git commit -qm "Spisy miejscowości: nowe kraje i polskie nazwy" || echo bez zmian
+          git pull -q --rebase origin main && git push -q origin main
