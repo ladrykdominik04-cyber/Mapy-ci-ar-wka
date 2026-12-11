@@ -244,5 +244,29 @@
   "nazwa": "Malta",
   "kraj": "europe/malta",
   "sasiedzi": ""
+ },
+ {
+  "kod": "cy",
+  "nazwa": "Cypr",
+  "kraj": "europe/cyprus",
+  "sasiedzi": ""
+ },
+ {
+  "kod": "is",
+  "nazwa": "Islandia",
+  "kraj": "europe/iceland",
+  "sasiedzi": ""
+ },
+ {
+  "kod": "mc",
+  "nazwa": "Monako",
+  "kraj": "europe/monaco",
+  "sasiedzi": "europe/france"
+ },
+ {
+  "kod": "fo",
+  "nazwa": "Wyspy Owcze",
+  "kraj": "europe/faroe-islands",
+  "sasiedzi": ""
  }
 ]
