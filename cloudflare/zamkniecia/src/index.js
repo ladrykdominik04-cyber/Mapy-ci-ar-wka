@@ -10,7 +10,7 @@
 // Każde źródło osobno: jeśli jedno padnie, zostają jego ostatnie dobre dane (do 24 h).
 
 const UA = { 'User-Agent': 'HusariaNavi/1.0 (+https://github.com/ladrykdominik04-cyber/Mapy-ci-ar-wka)' };
-const ZRODLA = { de: zrodloDe, lt: zrodloLt, es: zrodloEs, fi: zrodloFi };
+const ZRODLA = { de: zrodloDe, lt: zrodloLt, es: zrodloEs, fi: zrodloFi, nl: zrodloNl, lu: zrodloLu, fr: zrodloFr };
 
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(odswiez(env)); },
@@ -337,3 +337,56 @@ export async function szukajTomTom(u, env) {
   }).filter(x => isFinite(x.lat) && isFinite(x.lon));
   return new Response(JSON.stringify({ wyniki, ms: Date.now() - t0 }), { headers: nag });
 }
+
+
+// ---------- Wspólny odczyt DATEX II (v2 i v3): Holandia (NDW), Luksemburg (CITA), Francja (Bison Futé) ----------
+// Zamknięcie: roadClosed / closedPermanentlyForTheWinter (obie strony), carriagewayClosures (jedna jezdnia: tylko z przebiegiem linii),
+// a w Luksemburgu także numberOfOperationalLanes = 0.
+const POJAZDY_OK = ['anyVehicle', 'lorry', 'heavyGoodsVehicle', 'articulatedVehicle', 'goodsVehicle'];
+export function datexZamkniecia(x, kraj, zeroPasow) {
+  const tag = (s, n) => { const m = s.match(new RegExp('<(?:\\w+:)?' + n + '\\b[^>]*>([^<]*)<')); return m ? m[1].trim() : ''; };
+  const blok = (s, n) => { const m = s.match(new RegExp('<(?:\\w+:)?' + n + '\\b[\\s\\S]*?</(?:\\w+:)?' + n + '>')); return m ? m[0] : ''; };
+  const out = [];
+  for (const m of x.matchAll(/<(?:\w+:)?situationRecord\b[\s\S]*?<\/(?:\w+:)?situationRecord>/g)) {
+    const sr = m[0], mt = tag(sr, 'roadOrCarriagewayOrLaneManagementType');
+    const zero = zeroPasow && tag(sr, 'numberOfOperationalLanes') === '0';
+    const obieTyp = mt === 'roadClosed' || mt === 'closedPermanentlyForTheWinter';
+    if (!obieTyp && mt !== 'carriagewayClosures' && !zero) continue;
+    const vt = [...sr.matchAll(/<(?:\w+:)?vehicleType>([^<]*)</g)].map(v => v[1]);
+    if (vt.length && !vt.some(v => POJAZDY_OK.includes(v))) continue;
+    if (['suspended', 'inactive'].includes(tag(sr, 'validityStatus'))) continue;
+    if (tag(sr, 'operatorActionStatus') === 'terminated') continue;
+    // przebieg: gml posList (lat lon ...), albo punkty from/to, albo pojedynczy punkt
+    let coords = [];
+    const pl = tag(sr, 'posList');
+    if (pl) { const n = pl.split(/\s+/).map(Number); for (let i = 0; i + 1 < n.length; i += 2) coords.push([n[i + 1], n[i]]); }
+    if (coords.length < 2) {
+      const pt = s => { const la = tag(s, 'latitude'), lo = tag(s, 'longitude'); return la && lo ? [+lo, +la] : null; };
+      const a = pt(blok(sr, 'from')), b = pt(blok(sr, 'to'));
+      if (a && b) coords = [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b];
+      else { const p1 = pt(sr); if (p1) coords = [p1]; }
+    }
+    coords = coords.filter(c => isFinite(c[0]) && isFinite(c[1]));
+    if (!coords.length) continue;
+    const jednaJezdnia = mt === 'carriagewayClosures' || (zero && !obieTyp);
+    let p;
+    if (jednaJezdnia) { if (coords.length < 2) continue; p = punkty(coords); }  // jedna jezdnia: tylko gdy znamy kierunek
+    else p = coords.length >= 2 ? punkty(coords, false) : [[+coords[0][0].toFixed(6), +coords[0][1].toFixed(6), null]];
+    if (!p.length) continue;
+    const opis = [...sr.matchAll(/<(?:\w+:)?value\b[^>]*>([^<]{3,80})</g)].map(v => v[1].trim()).filter(v => !/^(La mesure|DIR |true|false)/.test(v));
+    const nazwa = [tag(sr, 'roadName') || tag(sr, 'roadNumber'), opis[0] || ''].filter(Boolean).join(' ').trim();
+    out.push({ k: kraj, t: 'pelne', n: (nazwa || (mt === 'closedPermanentlyForTheWinter' ? 'Zamknięte na zimę' : 'Zamknięta droga')).slice(0, 120),
+      w: [[iso(tag(sr, 'overallStartTime')), iso(tag(sr, 'overallEndTime'))]], p });
+  }
+  return out;
+}
+async function pobierzGz(url) {
+  const r = await fetch(url, { headers: UA });
+  if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+  const b = new Uint8Array(await r.arrayBuffer());
+  if (b[0] === 0x1f && b[1] === 0x8b) return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  return new TextDecoder().decode(b);
+}
+async function zrodloNl() { return datexZamkniecia(await pobierzGz('https://opendata.ndw.nu/actueel_beeld.xml.gz'), 'nl', false); }
+async function zrodloLu() { return datexZamkniecia(await pobierz('https://cita.lu/info_trafic/datex/situationrecord36', 'text'), 'lu', true); }
+async function zrodloFr() { return datexZamkniecia(await pobierzGz('http://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/content.xml'), 'fr', false); }
