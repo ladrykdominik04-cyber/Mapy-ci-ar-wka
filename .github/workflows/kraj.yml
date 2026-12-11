@@ -40,8 +40,8 @@ jobs:
             if [ -s "$f" ]; then cp "$f" "$2"; else curl -sSfL --speed-limit 100000 --speed-time 120 --connect-timeout 30 --retry 10 --retry-delay 60 --retry-all-errors -o "$2" https://download.geofabrik.de/$1.poly \
             || curl -sSfL --speed-limit 100000 --speed-time 120 --connect-timeout 30 --retry 5 --retry-delay 30 --retry-all-errors -o "$2" https://download.openstreetmap.fr/polygons/$1.poly; fi; }
           poly ${{ inputs.kraj }} kraj.poly
-          # kraj i sąsiedzi: 3 naraz; duże kraje (tools/podzial.json) po regionach
-          for k in ${{ inputs.kraj }} ${{ inputs.sasiedzi }}; do echo $k; done | xargs -P 3 -I{} bash $GITHUB_WORKSPACE/tools/pobierz.sh {} || { echo 'Pobieranie nie wyszło'; exit 1; }
+          # kraj i sąsiedzi: 2 naraz (Geofabrik blokuje przy wielu połączeniach); duże kraje (tools/podzial.json) po regionach
+          for k in ${{ inputs.kraj }} ${{ inputs.sasiedzi }}; do echo $k; done | xargs -P 2 -I{} bash $GITHUB_WORKSPACE/tools/pobierz.sh {} || { echo 'Pobieranie nie wyszło'; exit 1; }
           ls -la *.osm.pbf
           mkdir -p poly; for k in ${{ inputs.sasiedzi }}; do poly $k poly/$(echo $k | tr / _).poly; done
           python3 $GITHUB_WORKSPACE/tools/bufor.py kraj.poly bufor.poly 0.3
