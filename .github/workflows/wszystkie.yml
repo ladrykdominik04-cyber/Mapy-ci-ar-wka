@@ -22,7 +22,7 @@ jobs:
     needs: lista
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 4   # łagodniej dla Geofabrik (każdy kraj pobiera 2 pliki naraz)
       matrix: { k: '${{ fromJSON(needs.lista.outputs.kraje) }}' }
     uses: ./.github/workflows/kraj.yml
     with: { kod: '${{ matrix.k.kod }}', nazwa: '${{ matrix.k.nazwa }}', kraj: '${{ matrix.k.kraj }}', sasiedzi: '${{ matrix.k.sasiedzi }}', lista: false }
