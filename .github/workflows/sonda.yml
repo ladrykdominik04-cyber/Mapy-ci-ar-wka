@@ -1,0 +1,8 @@
+name: Sonda źródeł zamknięć (tymczasowa)
+on: { workflow_dispatch: {} }
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/sonda2.py
