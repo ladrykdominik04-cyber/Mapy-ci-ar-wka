@@ -97,6 +97,8 @@ def zrodlo_de():
             if dt == 'CLOSURE_ENTRY_EXIT':
                 p = p[:1]
             desc = it.get('description') or []
+            if dt == 'CLOSURE' and not czas_de(desc, 'Ende') and os.environ.get('DEBUG_DE'):
+                print('OPIS', json.dumps({k: it.get(k) for k in ('title', 'subtitle', 'description', 'startTimestamp', 'future', 'isBlocked', 'impact')}, ensure_ascii=False)[:900])
             od = czas_de(desc, 'Beginn')
             do = czas_de(desc, 'Ende')
             if not od and it.get('startTimestamp'):
