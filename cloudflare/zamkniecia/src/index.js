@@ -1,4 +1,4 @@
-// Husaria Navi: zamknięcia dróg od drogowców, odświeżane co 5 minut (Cloudflare Workers, Cron Trigger).
+// Skrzydlata Navi: serwer pośredniczący do TomToma (klucz ukryty) + kod źródeł zamknięć (używany w teście).
 // GET /zamkniecia.json -> {"v": czas, "z": [...]}   (format jak tools/utrudnienia.py)
 // GET /stan            -> stan każdego źródła (kiedy ostatnio się udało, ile pozycji, błąd)
 // GET /trasa?p=lat,lon:lat,lon[:...]&t=40&h=4&s=2.55&l=16.5&ax=11.5&n=5&v=90&hz=1&tun=E&d=<id telefonu>
@@ -9,25 +9,31 @@
 //             p: [[lon, lat, kurs|null], ...], g?: {m: tony, n: nacisk osi t, h: wys. m, s: szer. m, l: dł. m}}
 // Każde źródło osobno: jeśli jedno padnie, zostają jego ostatnie dobre dane (do 24 h).
 
-const UA = { 'User-Agent': 'HusariaNavi/1.0 (+https://github.com/ladrykdominik04-cyber/Mapy-ci-ar-wka)' };
+const UA = { 'User-Agent': 'SkrzydlataNavi/1.0 (+https://github.com/ladrykdominik04-cyber/Mapy-ci-ar-wka)' };
 const ZRODLA = { de: zrodloDe, lt: zrodloLt, es: zrodloEs, fi: zrodloFi, nl: zrodloNl, lu: zrodloLu, fr: zrodloFr };
 
 export default {
-  async scheduled(ev, env, ctx) { ctx.waitUntil(odswiez(env)); },
+  // Bez crona: zamknięcia dróg aplikacja bierze raz dziennie z GitHuba (zapas). Serwer służy do TomToma, działa na darmowym planie.
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
-    const nag = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8' };
-    if (u.pathname === '/zamkniecia.json') {
-      const t = await env.KV.get('z');
-      if (!t) { ctx.waitUntil(odswiez(env)); return new Response('{"v":null,"z":[]}', { headers: nag }); }
-      return new Response(t, { headers: { ...nag, 'Cache-Control': 'public, max-age=60' } });
-    }
+    if (req.method === 'OPTIONS') return new Response(null, { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
     if (u.pathname === '/trasa') return trasaTomTom(u, env);
+    if (u.pathname === '/korki') return korkiTomTom(req, u, env);
     if (u.pathname === '/szukaj') return szukajTomTom(u, env);
-    if (u.pathname === '/stan') return new Response((await env.KV.get('stan')) || '{}', { headers: nag });
-    return new Response('Husaria Navi: /zamkniecia.json, /stan', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    if (u.pathname === '/stan') return new Response(JSON.stringify({ ok: true, tomtom: !!env.TOMTOM_KEY }), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' } });
+    return new Response('Skrzydlata Navi: /trasa, /korki, /szukaj', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   },
 };
+
+// Licznik dzienny na telefon w pamięci podręcznej Cloudflare (darmowa, bez limitu zapisów; liczy w obrębie jednego centrum danych, na ochronę wystarczy)
+export async function policz(kl, limit) {
+  if (typeof caches === 'undefined') return true;
+  const c = caches.default, k = new Request('https://licznik.local/' + encodeURIComponent(kl));
+  const r = await c.match(k), ile = r ? +(await r.text()) || 0 : 0;
+  if (ile >= limit) return false;
+  await c.put(k, new Response(String(ile + 1), { headers: { 'Cache-Control': 'max-age=172800' } }));
+  return true;
+}
 
 export async function odswiez(env) {
   const teraz = Math.floor(Date.now() / 1000);
@@ -277,10 +283,28 @@ export async function trasaTomTom(u, env) {
   const p = (u.searchParams.get('p') || '').split(':').map(x => x.split(',').map(Number)).filter(x => x.length === 2 && x.every(isFinite));
   if (p.length < 2 || p.length > 25) return blad(400, 'zle punkty');
   const d = (u.searchParams.get('d') || 'anon').replace(/[^\w-]/g, '').slice(0, 40);
-  const dzien = new Date().toISOString().slice(0, 10), kl = 'lim:' + dzien + ':' + d;
-  const ile = +((await env.KV.get(kl)) || 0);
-  if (ile >= LIMIT_DZIENNY) return blad(429, 'limit dzienny');
-  await env.KV.put(kl, String(ile + 1), { expirationTtl: 2 * 86400 });
+  if (!(await policz('lim:' + new Date().toISOString().slice(0, 10) + ':' + d, LIMIT_DZIENNY))) return blad(429, 'limit dzienny');
+  const par = parametryAuta(u, env);
+  const url = 'https://api.tomtom.com/routing/1/calculateRoute/' + p.map(x => x[0].toFixed(6) + ',' + x[1].toFixed(6)).join(':') + '/json?' + par;
+  const t0 = Date.now();
+  let j;
+  try { const r = await fetch(url); j = await r.json(); if (!r.ok) return blad(502, (j.detailedError && j.detailedError.message) || ('HTTP ' + r.status)); }
+  catch (e) { return blad(502, String(e.message || e)); }
+  const tr = j.routes && j.routes[0];
+  if (!tr) return blad(502, 'brak trasy');
+  return new Response(JSON.stringify({ len: tr.summary.lengthInMeters, time: tr.summary.travelTimeInSeconds, korki: tr.summary.trafficDelayInSeconds || 0, ms: Date.now() - t0, pts: punktyTT(tr) }), { headers: nag });
+}
+
+function punktyTT(tr) {
+  const pts = [];
+  for (const leg of tr.legs || []) for (const pt of leg.points || []) {
+    const q2 = [+pt.longitude.toFixed(5), +pt.latitude.toFixed(5)], o = pts[pts.length - 1];
+    if (!o || Math.abs(o[0] - q2[0]) + Math.abs(o[1] - q2[1]) > 0.0004) pts.push(q2);  // ok. co 30-40 m
+  }
+  return pts;
+}
+
+function parametryAuta(u, env) {
   const q = (k, def) => { const v = parseFloat(u.searchParams.get(k)); return isFinite(v) && v > 0 ? v : def; };
   const par = new URLSearchParams({
     travelMode: 'truck', routeType: 'fastest', traffic: 'true', vehicleCommercial: 'true',
@@ -294,19 +318,37 @@ export async function trasaTomTom(u, env) {
   if (/^[BCDE]$/.test(tun)) par.set('vehicleAdrTunnelRestrictionCode', tun);
   const av = []; if (u.searchParams.get('tolls') === '1') av.push('tollRoads'); if (u.searchParams.get('ferry') === '1') av.push('ferries'); if (u.searchParams.get('hw') === '1') av.push('motorways');
   for (const a of av) par.append('avoid', a);
-  const url = 'https://api.tomtom.com/routing/1/calculateRoute/' + p.map(x => x[0].toFixed(6) + ',' + x[1].toFixed(6)).join(':') + '/json?' + par;
+  return par;
+}
+
+// ---------- TomTom w czasie jazdy: nasza trasa (punkty) -> czas z korkami + ewentualnie lepsza droga ----------
+// POST /korki?d=<id>&t=..&h=.. (parametry auta jak /trasa), treść: {"pts":[[lon,lat],...]} (pozostała część naszej trasy, co ok. 250 m)
+// -> {ref:{len,time,korki}, alt:{len,time,korki,pts}|null}
+const LIMIT_KORKI = 90;
+export async function korkiTomTom(req, u, env) {
+  const nag = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  const blad = (s, m) => new Response(JSON.stringify({ blad: m }), { status: s, headers: nag });
+  if (!env.TOMTOM_KEY) return blad(503, 'brak klucza');
+  if (req.method !== 'POST') return blad(405, 'tylko POST');
+  let pts;
+  try { pts = (JSON.parse(await req.text()).pts || []).filter(x => Array.isArray(x) && x.length >= 2 && isFinite(x[0]) && isFinite(x[1])); } catch (e) { return blad(400, 'zła treść'); }
+  if (pts.length < 2 || pts.length > 5000) return blad(400, 'zle punkty');
+  const d = (u.searchParams.get('d') || 'anon').replace(/[^\w-]/g, '').slice(0, 40);
+  if (!(await policz('kk:' + new Date().toISOString().slice(0, 10) + ':' + d, LIMIT_KORKI))) return blad(429, 'limit dzienny');
+  const par = parametryAuta(u, env);
+  par.set('maxAlternatives', '1'); par.set('alternativeType', 'betterRoute'); par.set('minDeviationDistance', '1000');
+  const a = pts[0], b = pts[pts.length - 1];
+  const url = 'https://api.tomtom.com/routing/1/calculateRoute/' + a[1].toFixed(6) + ',' + a[0].toFixed(6) + ':' + b[1].toFixed(6) + ',' + b[0].toFixed(6) + '/json?' + par;
+  const body = JSON.stringify({ supportingPoints: pts.map(p => ({ latitude: +(+p[1]).toFixed(5), longitude: +(+p[0]).toFixed(5) })) });
   const t0 = Date.now();
   let j;
-  try { const r = await fetch(url); j = await r.json(); if (!r.ok) return blad(502, (j.detailedError && j.detailedError.message) || ('HTTP ' + r.status)); }
+  try { const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }); j = await r.json(); if (!r.ok) return blad(502, (j.detailedError && j.detailedError.message) || (j.error && j.error.description) || ('HTTP ' + r.status)); }
   catch (e) { return blad(502, String(e.message || e)); }
-  const tr = j.routes && j.routes[0];
-  if (!tr) return blad(502, 'brak trasy');
-  const pts = [];
-  for (const leg of tr.legs || []) for (const pt of leg.points || []) {
-    const q2 = [+pt.longitude.toFixed(5), +pt.latitude.toFixed(5)], o = pts[pts.length - 1];
-    if (!o || Math.abs(o[0] - q2[0]) + Math.abs(o[1] - q2[1]) > 0.0004) pts.push(q2);  // ok. co 30-40 m
-  }
-  return new Response(JSON.stringify({ len: tr.summary.lengthInMeters, time: tr.summary.travelTimeInSeconds, korki: tr.summary.trafficDelayInSeconds || 0, ms: Date.now() - t0, pts }), { headers: nag });
+  const rr = j.routes || [];
+  if (!rr.length) return blad(502, 'brak trasy');
+  const s = x => ({ len: x.summary.lengthInMeters, time: x.summary.travelTimeInSeconds, korki: x.summary.trafficDelayInSeconds || 0 });
+  const alt = rr[1] ? { ...s(rr[1]), pts: punktyTT(rr[1]) } : null;
+  return new Response(JSON.stringify({ ref: s(rr[0]), alt, ms: Date.now() - t0 }), { headers: nag });
 }
 
 
@@ -319,9 +361,7 @@ export async function szukajTomTom(u, env) {
   const q = (u.searchParams.get('q') || '').trim().slice(0, 120);
   if (q.length < 2) return blad(400, 'za krótko');
   const d = (u.searchParams.get('d') || 'anon').replace(/[^\w-]/g, '').slice(0, 40);
-  const kl = 'sz:' + new Date().toISOString().slice(0, 10) + ':' + d, ile = +((await env.KV.get(kl)) || 0);
-  if (ile >= LIMIT_SZUKAJ) return blad(429, 'limit dzienny');
-  await env.KV.put(kl, String(ile + 1), { expirationTtl: 2 * 86400 });
+  if (!(await policz('sz:' + new Date().toISOString().slice(0, 10) + ':' + d, LIMIT_SZUKAJ))) return blad(429, 'limit dzienny');
   const par = new URLSearchParams({ key: env.TOMTOM_KEY, limit: '8', language: 'pl-PL', typeahead: 'false' });
   const lat = parseFloat(u.searchParams.get('lat')), lon = parseFloat(u.searchParams.get('lon'));
   if (isFinite(lat) && isFinite(lon)) { par.set('lat', lat.toFixed(4)); par.set('lon', lon.toFixed(4)); }

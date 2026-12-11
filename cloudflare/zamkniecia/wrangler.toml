@@ -1,15 +1,6 @@
-# Husaria Navi: zamknięcia dróg co 5 minut. Wdrażane automatycznie przez .github/workflows/cloudflare.yml
+# Skrzydlata Navi: pośrednik do TomToma (trasa, korki, wyszukiwanie). Darmowy plan Workers wystarcza.
+# Wdrażane automatycznie przez .github/workflows/cloudflare.yml
 name = "husaria-zamkniecia"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
-
-[triggers]
-crons = ["*/5 * * * *"]
-
-[[kv_namespaces]]
-binding = "KV"
-id = "KV_ID"   # podmieniane przy wdrożeniu (workflow tworzy przestrzeń KV, jeśli jej nie ma)
-
-[limits]
-cpu_ms = 30000
