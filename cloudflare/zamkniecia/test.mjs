@@ -19,3 +19,11 @@ if (process.env.TOMTOM_KEY) {
   const j = await r.json();
   console.log('trasa TomTom: HTTP', r.status, 'km', (j.len / 1000).toFixed(0), 'czas', Math.round(j.time / 60), 'min, TomTom', j.ms, 'ms, razem', Date.now() - t1, 'ms, punktow', j.pts && j.pts.length, j.blad || '');
 }
+if (process.env.TOMTOM_KEY) {
+  const { szukajTomTom } = await import('./src/index.js');
+  const env3 = { ...env, TOMTOM_KEY: process.env.TOMTOM_KEY };
+  for (const q of ['Kowno Savanorių 10', 'Orlen Kaunas', 'Ikea Jarny', 'Tallinn Peterburi tee 2']) {
+    const r = await szukajTomTom(new URL('https://x/szukaj?d=test&lat=55&lon=24&q=' + encodeURIComponent(q)), env3); const j = await r.json();
+    console.log('szukaj', q, '->', r.status, j.ms + ' ms', (j.wyniki || []).slice(0, 2).map(w => w.name + ' | ' + w.sub + ' (' + w.typ + ')').join(' ;; '), j.blad || '');
+  }
+}

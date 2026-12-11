@@ -3,6 +3,7 @@
 // GET /stan            -> stan każdego źródła (kiedy ostatnio się udało, ile pozycji, błąd)
 // GET /trasa?p=lat,lon:lat,lon[:...]&t=40&h=4&s=2.55&l=16.5&ax=11.5&n=5&v=90&hz=1&tun=E&d=<id telefonu>
 //                      -> {len, time, pts:[[lon,lat],...]} trasa ciężarówki z TomToma (klucz w sekrecie TOMTOM_KEY)
+// GET /szukaj?q=...&lat=&lon=&d=<id telefonu> -> {wyniki:[{name, sub, lat, lon, typ}]} wyszukiwanie adresów i firm (TomTom Search)
 //
 // Pozycja z: {k: kraj, t: "pelne"|"zjazd"|"tir"|"lim", n: nazwa, w: [[od, do], ...] (unix, null = nieznane; [] = trwa),
 //             p: [[lon, lat, kurs|null], ...], g?: {m: tony, n: nacisk osi t, h: wys. m, s: szer. m, l: dł. m}}
@@ -22,6 +23,7 @@ export default {
       return new Response(t, { headers: { ...nag, 'Cache-Control': 'public, max-age=60' } });
     }
     if (u.pathname === '/trasa') return trasaTomTom(u, env);
+    if (u.pathname === '/szukaj') return szukajTomTom(u, env);
     if (u.pathname === '/stan') return new Response((await env.KV.get('stan')) || '{}', { headers: nag });
     return new Response('Husaria Navi: /zamkniecia.json, /stan', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   },
@@ -305,4 +307,33 @@ export async function trasaTomTom(u, env) {
     if (!o || Math.abs(o[0] - q2[0]) + Math.abs(o[1] - q2[1]) > 0.0004) pts.push(q2);  // ok. co 30-40 m
   }
   return new Response(JSON.stringify({ len: tr.summary.lengthInMeters, time: tr.summary.travelTimeInSeconds, korki: tr.summary.trafficDelayInSeconds || 0, ms: Date.now() - t0, pts }), { headers: nag });
+}
+
+
+// ---------- TomTom: wyszukiwanie adresów i firm (osobny limit dzienny na telefon) ----------
+const LIMIT_SZUKAJ = 150;
+export async function szukajTomTom(u, env) {
+  const nag = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  const blad = (s, m) => new Response(JSON.stringify({ blad: m }), { status: s, headers: nag });
+  if (!env.TOMTOM_KEY) return blad(503, 'brak klucza');
+  const q = (u.searchParams.get('q') || '').trim().slice(0, 120);
+  if (q.length < 2) return blad(400, 'za krótko');
+  const d = (u.searchParams.get('d') || 'anon').replace(/[^\w-]/g, '').slice(0, 40);
+  const kl = 'sz:' + new Date().toISOString().slice(0, 10) + ':' + d, ile = +((await env.KV.get(kl)) || 0);
+  if (ile >= LIMIT_SZUKAJ) return blad(429, 'limit dzienny');
+  await env.KV.put(kl, String(ile + 1), { expirationTtl: 2 * 86400 });
+  const par = new URLSearchParams({ key: env.TOMTOM_KEY, limit: '8', language: 'pl-PL', typeahead: 'false' });
+  const lat = parseFloat(u.searchParams.get('lat')), lon = parseFloat(u.searchParams.get('lon'));
+  if (isFinite(lat) && isFinite(lon)) { par.set('lat', lat.toFixed(4)); par.set('lon', lon.toFixed(4)); }
+  const t0 = Date.now();
+  let j;
+  try { const r = await fetch('https://api.tomtom.com/search/2/search/' + encodeURIComponent(q) + '.json?' + par); j = await r.json(); if (!r.ok) return blad(502, 'HTTP ' + r.status); }
+  catch (e) { return blad(502, String(e.message || e)); }
+  const wyniki = (j.results || []).map(x => {
+    const a = x.address || {}, poi = x.poi || {};
+    const nazwa = poi.name || [a.streetName, a.streetNumber].filter(Boolean).join(' ') || a.municipality || a.freeformAddress || 'Punkt';
+    const sub = [poi.name ? [a.streetName, a.streetNumber].filter(Boolean).join(' ') : '', a.postalCode, a.municipality, a.country].filter(Boolean).join(', ');
+    return { name: nazwa, sub, lat: x.position && x.position.lat, lon: x.position && x.position.lon, typ: x.type };
+  }).filter(x => isFinite(x.lat) && isFinite(x.lon));
+  return new Response(JSON.stringify({ wyniki, ms: Date.now() - t0 }), { headers: nag });
 }
