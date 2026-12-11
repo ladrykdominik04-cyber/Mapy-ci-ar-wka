@@ -1,0 +1,20 @@
+name: Sonda serwerów map (tymczasowa)
+on: { workflow_dispatch: {} }
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in \
+            https://download.geofabrik.de/europe/slovenia-latest.osm.pbf \
+            https://download.openstreetmap.fr/extracts/europe/slovenia-latest.osm.pbf \
+            https://download.openstreetmap.fr/extracts/europe/slovenia.osm.pbf \
+            https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe/slovenia-latest.osm.pbf \
+            https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/slovenia-latest.osm.pbf \
+            https://download.openstreetmap.fr/extracts/europe/italy-latest.osm.pbf \
+            https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe/italy-latest.osm.pbf \
+            https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/europe/germany/bayern-latest.osm.pbf ; do
+            echo "$(curl -sI -L --connect-timeout 15 -o /dev/null -w '%{http_code} %{size_download} %{url_effective}' "$u") <- $u"
+            curl -sIL --connect-timeout 15 "$u" | grep -i "content-length" | tail -1
+          done
+          curl -s --connect-timeout 15 https://download.openstreetmap.fr/extracts/europe/ | grep -o 'href="slovenia[^"]*"' | head
