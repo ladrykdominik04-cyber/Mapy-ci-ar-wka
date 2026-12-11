@@ -18,11 +18,8 @@ def opis(k,u):
         mt=Counter(re.findall(r'<(?:\w+:)?roadOrCarriagewayOrLaneManagementType>([^<]*)<',t)); print('zarzadzanie',mt.most_common())
         i=t.find('roadClosed'); i=i if i>=0 else t.find('situationRecord'); print('FRAG',t[max(0,i-3000):i+1500])
     except Exception as e: print('BLAD',e)
-opis('lu','https://cita.lu/info_trafic/datex/situationrecord36')
-opis('fr_agr','https://www.data.gouv.fr/api/1/datasets/r/5f814261-10d8-4b46-bcc1-e847b28a473f')
-print('='*10,'ndw lista')
-try:
-    s,url,b=get('https://opendata.ndw.nu/'); t=tekst(b); print([x for x in re.findall(r'href="([^"]+)"',t)][:80])
-except Exception as e: print('BLAD',e)
-for f in ['planningsfeed_wegwerkzaamheden_en_evenementen.xml.gz','actuele_statusberichten.xml.gz','wegwerkzaamheden.xml.gz','srti.xml.gz']:
-    opis('ndw '+f,'https://opendata.ndw.nu/'+f)
+opis('ndw actueel','https://opendata.ndw.nu/actueel_beeld.xml.gz')
+s,url,b=get('https://opendata.ndw.nu/actueel_beeld.xml.gz');tx=tekst(b)
+print('posList',tx.count('posList'),'latitude',tx.count('latitude'),'openlr',tx.count('openlr'),'alertC',tx.count('alertC'))
+for m in re.finditer(r'roadClosed|carriagewayClosures',tx):
+    print('PRZYKLAD',tx[max(0,m.start()-4000):m.start()+300]);break
