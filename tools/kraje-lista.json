@@ -27,7 +27,7 @@
   "kod": "de",
   "nazwa": "Niemcy",
   "kraj": "europe/germany",
-  "sasiedzi": "europe/denmark europe/netherlands europe/belgium europe/luxembourg europe/france europe/switzerland europe/austria europe/czech-republic europe/poland"
+  "sasiedzi": "europe/denmark europe/netherlands europe/belgium europe/luxembourg europe/switzerland europe/austria europe/czech-republic"
  },
  {
   "kod": "cz",

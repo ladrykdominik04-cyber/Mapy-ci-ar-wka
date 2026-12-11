@@ -36,13 +36,13 @@ jobs:
           osmium --version | head -1
           pip install -q shapely pmtiles osmium
           get() { n=$(echo $1 | tr / _)
-            curl -sSL --retry 10 --retry-delay 60 --retry-all-errors -o $n.osm.pbf https://download.geofabrik.de/$1-latest.osm.pbf \
-            || curl -sSfL --retry 5 --retry-delay 30 --retry-all-errors -o $n.osm.pbf https://download.openstreetmap.fr/extracts/$1-latest.osm.pbf \
-            || curl -sSfL --retry 5 --retry-delay 30 --retry-all-errors -o $n.osm.pbf https://download.openstreetmap.fr/extracts/$1.osm.pbf
+            curl -sSfL --speed-limit 100000 --speed-time 120 --connect-timeout 30 --retry 10 --retry-delay 60 --retry-all-errors -o $n.osm.pbf https://download.geofabrik.de/$1-latest.osm.pbf \
+            || curl -sSfL --speed-limit 100000 --speed-time 120 --connect-timeout 30 --retry 5 --retry-delay 30 --retry-all-errors -o $n.osm.pbf https://download.openstreetmap.fr/extracts/$1-latest.osm.pbf \
+            || curl -sSfL --speed-limit 100000 --speed-time 120 --connect-timeout 30 --retry 5 --retry-delay 30 --retry-all-errors -o $n.osm.pbf https://download.openstreetmap.fr/extracts/$1.osm.pbf
             ls -la $n.osm.pbf; }
           poly() { f=$GITHUB_WORKSPACE/tools/poly/$(echo $1 | tr / _).poly
-            if [ -s "$f" ]; then cp "$f" "$2"; else curl -sSfL --retry 10 --retry-delay 60 --retry-all-errors -o "$2" https://download.geofabrik.de/$1.poly \
-            || curl -sSfL --retry 5 --retry-delay 30 --retry-all-errors -o "$2" https://download.openstreetmap.fr/polygons/$1.poly; fi; }
+            if [ -s "$f" ]; then cp "$f" "$2"; else curl -sSfL --speed-limit 100000 --speed-time 120 --connect-timeout 30 --retry 10 --retry-delay 60 --retry-all-errors -o "$2" https://download.geofabrik.de/$1.poly \
+            || curl -sSfL --speed-limit 100000 --speed-time 120 --connect-timeout 30 --retry 5 --retry-delay 30 --retry-all-errors -o "$2" https://download.openstreetmap.fr/polygons/$1.poly; fi; }
           poly ${{ inputs.kraj }} kraj.poly
           for k in ${{ inputs.kraj }} ${{ inputs.sasiedzi }}; do get $k; done
           mkdir -p poly; for k in ${{ inputs.sasiedzi }}; do poly $k poly/$(echo $k | tr / _).poly; done
