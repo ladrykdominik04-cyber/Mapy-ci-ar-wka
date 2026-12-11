@@ -1,29 +1,248 @@
 [
- {"kod":"pl","nazwa":"Polska","kraj":"europe/poland","sasiedzi":"europe/germany europe/czech-republic europe/slovakia europe/ukraine europe/belarus europe/lithuania russia/kaliningrad"},
- {"kod":"lt","nazwa":"Litwa","kraj":"europe/lithuania","sasiedzi":"europe/poland europe/latvia europe/belarus russia/kaliningrad"},
- {"kod":"lv","nazwa":"Łotwa","kraj":"europe/latvia","sasiedzi":"europe/lithuania europe/estonia europe/belarus russia/northwestern-fed-district"},
- {"kod":"ee","nazwa":"Estonia","kraj":"europe/estonia","sasiedzi":"europe/latvia russia/northwestern-fed-district"},
- {"kod":"de","nazwa":"Niemcy","kraj":"europe/germany","sasiedzi":"europe/denmark europe/netherlands europe/belgium europe/luxembourg europe/france europe/switzerland europe/austria europe/czech-republic europe/poland"},
- {"kod":"cz","nazwa":"Czechy","kraj":"europe/czech-republic","sasiedzi":"europe/germany europe/poland europe/slovakia europe/austria"},
- {"kod":"sk","nazwa":"Słowacja","kraj":"europe/slovakia","sasiedzi":"europe/czech-republic europe/poland europe/ukraine europe/hungary europe/austria"},
- {"kod":"at","nazwa":"Austria","kraj":"europe/austria","sasiedzi":"europe/germany europe/czech-republic europe/slovakia europe/hungary europe/slovenia europe/italy europe/switzerland europe/liechtenstein"},
- {"kod":"hu","nazwa":"Węgry","kraj":"europe/hungary","sasiedzi":"europe/slovakia europe/ukraine europe/romania europe/serbia europe/croatia europe/slovenia europe/austria"},
- {"kod":"si","nazwa":"Słowenia","kraj":"europe/slovenia","sasiedzi":"europe/austria europe/italy europe/hungary europe/croatia"},
- {"kod":"hr","nazwa":"Chorwacja","kraj":"europe/croatia","sasiedzi":"europe/slovenia europe/hungary europe/serbia europe/bosnia-herzegovina europe/montenegro"},
- {"kod":"ro","nazwa":"Rumunia","kraj":"europe/romania","sasiedzi":"europe/hungary europe/ukraine europe/moldova europe/bulgaria europe/serbia"},
- {"kod":"bg","nazwa":"Bułgaria","kraj":"europe/bulgaria","sasiedzi":"europe/romania europe/serbia europe/macedonia europe/greece europe/turkey"},
- {"kod":"rs","nazwa":"Serbia","kraj":"europe/serbia","sasiedzi":"europe/hungary europe/romania europe/bulgaria europe/macedonia europe/kosovo europe/montenegro europe/bosnia-herzegovina europe/croatia"},
- {"kod":"nl","nazwa":"Holandia","kraj":"europe/netherlands","sasiedzi":"europe/germany europe/belgium"},
- {"kod":"be","nazwa":"Belgia","kraj":"europe/belgium","sasiedzi":"europe/netherlands europe/germany europe/luxembourg europe/france"},
- {"kod":"lu","nazwa":"Luksemburg","kraj":"europe/luxembourg","sasiedzi":"europe/belgium europe/germany europe/france"},
- {"kod":"fr","nazwa":"Francja","kraj":"europe/france","sasiedzi":"europe/belgium europe/luxembourg europe/germany europe/switzerland europe/italy europe/spain europe/andorra europe/monaco"},
- {"kod":"ch","nazwa":"Szwajcaria","kraj":"europe/switzerland","sasiedzi":"europe/germany europe/france europe/italy europe/austria europe/liechtenstein"},
- {"kod":"it","nazwa":"Włochy","kraj":"europe/italy","sasiedzi":"europe/france europe/switzerland europe/austria europe/slovenia"},
- {"kod":"es","nazwa":"Hiszpania","kraj":"europe/spain","sasiedzi":"europe/portugal europe/france europe/andorra"},
- {"kod":"pt","nazwa":"Portugalia","kraj":"europe/portugal","sasiedzi":"europe/spain"},
- {"kod":"dk","nazwa":"Dania","kraj":"europe/denmark","sasiedzi":"europe/germany europe/sweden"},
- {"kod":"se","nazwa":"Szwecja","kraj":"europe/sweden","sasiedzi":"europe/norway europe/finland europe/denmark"},
- {"kod":"no","nazwa":"Norwegia","kraj":"europe/norway","sasiedzi":"europe/sweden europe/finland"},
- {"kod":"fi","nazwa":"Finlandia","kraj":"europe/finland","sasiedzi":"europe/sweden europe/norway"},
- {"kod":"gr","nazwa":"Grecja","kraj":"europe/greece","sasiedzi":"europe/albania europe/macedonia europe/bulgaria"}
+ {
+  "kod": "pl",
+  "nazwa": "Polska",
+  "kraj": "europe/poland",
+  "sasiedzi": "europe/germany europe/czech-republic europe/slovakia europe/ukraine europe/belarus europe/lithuania russia/kaliningrad"
+ },
+ {
+  "kod": "lt",
+  "nazwa": "Litwa",
+  "kraj": "europe/lithuania",
+  "sasiedzi": "europe/poland europe/latvia europe/belarus russia/kaliningrad"
+ },
+ {
+  "kod": "lv",
+  "nazwa": "Łotwa",
+  "kraj": "europe/latvia",
+  "sasiedzi": "europe/lithuania europe/estonia europe/belarus russia/northwestern-fed-district"
+ },
+ {
+  "kod": "ee",
+  "nazwa": "Estonia",
+  "kraj": "europe/estonia",
+  "sasiedzi": "europe/latvia russia/northwestern-fed-district"
+ },
+ {
+  "kod": "de",
+  "nazwa": "Niemcy",
+  "kraj": "europe/germany",
+  "sasiedzi": "europe/denmark europe/netherlands europe/belgium europe/luxembourg europe/france europe/switzerland europe/austria europe/czech-republic europe/poland"
+ },
+ {
+  "kod": "cz",
+  "nazwa": "Czechy",
+  "kraj": "europe/czech-republic",
+  "sasiedzi": "europe/germany europe/poland europe/slovakia europe/austria"
+ },
+ {
+  "kod": "sk",
+  "nazwa": "Słowacja",
+  "kraj": "europe/slovakia",
+  "sasiedzi": "europe/czech-republic europe/poland europe/ukraine europe/hungary europe/austria"
+ },
+ {
+  "kod": "at",
+  "nazwa": "Austria",
+  "kraj": "europe/austria",
+  "sasiedzi": "europe/germany europe/czech-republic europe/slovakia europe/hungary europe/slovenia europe/italy europe/switzerland europe/liechtenstein"
+ },
+ {
+  "kod": "hu",
+  "nazwa": "Węgry",
+  "kraj": "europe/hungary",
+  "sasiedzi": "europe/slovakia europe/ukraine europe/romania europe/serbia europe/croatia europe/slovenia europe/austria"
+ },
+ {
+  "kod": "si",
+  "nazwa": "Słowenia",
+  "kraj": "europe/slovenia",
+  "sasiedzi": "europe/austria europe/italy europe/hungary europe/croatia"
+ },
+ {
+  "kod": "hr",
+  "nazwa": "Chorwacja",
+  "kraj": "europe/croatia",
+  "sasiedzi": "europe/slovenia europe/hungary europe/serbia europe/bosnia-herzegovina europe/montenegro"
+ },
+ {
+  "kod": "ro",
+  "nazwa": "Rumunia",
+  "kraj": "europe/romania",
+  "sasiedzi": "europe/hungary europe/ukraine europe/moldova europe/bulgaria europe/serbia"
+ },
+ {
+  "kod": "bg",
+  "nazwa": "Bułgaria",
+  "kraj": "europe/bulgaria",
+  "sasiedzi": "europe/romania europe/serbia europe/macedonia europe/greece europe/turkey"
+ },
+ {
+  "kod": "rs",
+  "nazwa": "Serbia",
+  "kraj": "europe/serbia",
+  "sasiedzi": "europe/hungary europe/romania europe/bulgaria europe/macedonia europe/kosovo europe/montenegro europe/bosnia-herzegovina europe/croatia"
+ },
+ {
+  "kod": "nl",
+  "nazwa": "Holandia",
+  "kraj": "europe/netherlands",
+  "sasiedzi": "europe/germany europe/belgium"
+ },
+ {
+  "kod": "be",
+  "nazwa": "Belgia",
+  "kraj": "europe/belgium",
+  "sasiedzi": "europe/netherlands europe/germany europe/luxembourg europe/france"
+ },
+ {
+  "kod": "lu",
+  "nazwa": "Luksemburg",
+  "kraj": "europe/luxembourg",
+  "sasiedzi": "europe/belgium europe/germany europe/france"
+ },
+ {
+  "kod": "fr",
+  "nazwa": "Francja",
+  "kraj": "europe/france",
+  "sasiedzi": "europe/belgium europe/luxembourg europe/germany europe/switzerland europe/italy europe/spain europe/andorra europe/monaco"
+ },
+ {
+  "kod": "ch",
+  "nazwa": "Szwajcaria",
+  "kraj": "europe/switzerland",
+  "sasiedzi": "europe/germany europe/france europe/italy europe/austria europe/liechtenstein"
+ },
+ {
+  "kod": "it",
+  "nazwa": "Włochy",
+  "kraj": "europe/italy",
+  "sasiedzi": "europe/france europe/switzerland europe/austria europe/slovenia"
+ },
+ {
+  "kod": "es",
+  "nazwa": "Hiszpania",
+  "kraj": "europe/spain",
+  "sasiedzi": "europe/portugal europe/france europe/andorra"
+ },
+ {
+  "kod": "pt",
+  "nazwa": "Portugalia",
+  "kraj": "europe/portugal",
+  "sasiedzi": "europe/spain"
+ },
+ {
+  "kod": "dk",
+  "nazwa": "Dania",
+  "kraj": "europe/denmark",
+  "sasiedzi": "europe/germany europe/sweden"
+ },
+ {
+  "kod": "se",
+  "nazwa": "Szwecja",
+  "kraj": "europe/sweden",
+  "sasiedzi": "europe/norway europe/finland europe/denmark"
+ },
+ {
+  "kod": "no",
+  "nazwa": "Norwegia",
+  "kraj": "europe/norway",
+  "sasiedzi": "europe/sweden europe/finland"
+ },
+ {
+  "kod": "fi",
+  "nazwa": "Finlandia",
+  "kraj": "europe/finland",
+  "sasiedzi": "europe/sweden europe/norway"
+ },
+ {
+  "kod": "gr",
+  "nazwa": "Grecja",
+  "kraj": "europe/greece",
+  "sasiedzi": "europe/albania europe/macedonia europe/bulgaria"
+ },
+ {
+  "kod": "gb",
+  "nazwa": "Wielka Brytania",
+  "kraj": "europe/great-britain",
+  "sasiedzi": "europe/ireland-and-northern-ireland europe/france"
+ },
+ {
+  "kod": "ie",
+  "nazwa": "Irlandia",
+  "kraj": "europe/ireland-and-northern-ireland",
+  "sasiedzi": "europe/great-britain"
+ },
+ {
+  "kod": "ua",
+  "nazwa": "Ukraina",
+  "kraj": "europe/ukraine",
+  "sasiedzi": "europe/poland europe/slovakia europe/hungary europe/romania europe/moldova europe/belarus"
+ },
+ {
+  "kod": "by",
+  "nazwa": "Białoruś",
+  "kraj": "europe/belarus",
+  "sasiedzi": "europe/poland europe/lithuania europe/latvia europe/ukraine"
+ },
+ {
+  "kod": "md",
+  "nazwa": "Mołdawia",
+  "kraj": "europe/moldova",
+  "sasiedzi": "europe/romania europe/ukraine"
+ },
+ {
+  "kod": "mk",
+  "nazwa": "Macedonia Północna",
+  "kraj": "europe/macedonia",
+  "sasiedzi": "europe/serbia europe/kosovo europe/bulgaria europe/greece europe/albania"
+ },
+ {
+  "kod": "al",
+  "nazwa": "Albania",
+  "kraj": "europe/albania",
+  "sasiedzi": "europe/montenegro europe/kosovo europe/macedonia europe/greece"
+ },
+ {
+  "kod": "ba",
+  "nazwa": "Bośnia i Hercegowina",
+  "kraj": "europe/bosnia-herzegovina",
+  "sasiedzi": "europe/croatia europe/serbia europe/montenegro"
+ },
+ {
+  "kod": "me",
+  "nazwa": "Czarnogóra",
+  "kraj": "europe/montenegro",
+  "sasiedzi": "europe/bosnia-herzegovina europe/serbia europe/kosovo europe/albania europe/croatia"
+ },
+ {
+  "kod": "xk",
+  "nazwa": "Kosowo",
+  "kraj": "europe/kosovo",
+  "sasiedzi": "europe/serbia europe/macedonia europe/albania europe/montenegro"
+ },
+ {
+  "kod": "tr",
+  "nazwa": "Turcja",
+  "kraj": "europe/turkey",
+  "sasiedzi": "europe/greece europe/bulgaria"
+ },
+ {
+  "kod": "li",
+  "nazwa": "Liechtenstein",
+  "kraj": "europe/liechtenstein",
+  "sasiedzi": "europe/switzerland europe/austria"
+ },
+ {
+  "kod": "ad",
+  "nazwa": "Andora",
+  "kraj": "europe/andorra",
+  "sasiedzi": "europe/france europe/spain"
+ },
+ {
+  "kod": "mt",
+  "nazwa": "Malta",
+  "kraj": "europe/malta",
+  "sasiedzi": ""
+ }
 ]
