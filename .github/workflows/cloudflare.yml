@@ -15,6 +15,7 @@ jobs:
         with: { node-version: 22 }
       - name: Test źródeł (jak na serwerze)
         working-directory: cloudflare/zamkniecia
+        env: { TOMTOM_KEY: '${{ secrets.TOMTOM_KEY }}' }
         run: node test.mjs
   wdroz:
     needs: test
@@ -22,6 +23,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,6 +59,11 @@ jobs:
         if: steps.k.outputs.jest == '1'
         working-directory: cloudflare/zamkniecia
         run: npx -y wrangler@3 deploy
+      - name: Klucz TomTom na serwerze
+        if: steps.k.outputs.jest == '1'
+        working-directory: cloudflare/zamkniecia
+        run: |
+          if [ -n "$TOMTOM_KEY" ]; then printf '%s' "$TOMTOM_KEY" | npx -y wrangler@3 secret put TOMTOM_KEY; else echo "Brak TOMTOM_KEY: /trasa nie będzie działać"; fi
       - name: Sprawdzenie
         if: steps.k.outputs.jest == '1'
         run: |
@@ -64,6 +71,7 @@ jobs:
           echo "ADRES: $U/zamkniecia.json"
           for i in 1 2 3 4 5 6; do sleep 20; N=$(curl -s "$U/zamkniecia.json" | jq '.z|length'); echo "pozycji: $N"; [ "${N:-0}" -gt 0 ] && break; done
           curl -s "$U/stan"; echo
+          curl -s "$U/trasa?p=52.4064,16.9252:52.52,13.405&d=test" | jq '{len, time, ms, punktow: (.pts|length), blad}'
       - name: Zapisz adres dla aplikacji
         if: steps.k.outputs.jest == '1'
         run: |

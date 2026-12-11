@@ -10,3 +10,12 @@ const ile = {}; for (const x of z) ile[x.k + ':' + x.t] = (ile[x.k + ':' + x.t] 
 console.log('pozycji', z.length, JSON.stringify(ile), 'rozmiar', (pam.get('z').length / 1024).toFixed(0), 'KB');
 for (const k of ['de', 'lt', 'es', 'fi']) console.log(k, JSON.stringify(z.find(x => x.k === k && x.t === 'pelne') || null).slice(0, 300));
 if (!z.length) process.exit(1);
+// Test /trasa (gdy jest klucz TomTom)
+if (process.env.TOMTOM_KEY) {
+  const { trasaTomTom } = await import('./src/index.js');
+  const env2 = { ...env, TOMTOM_KEY: process.env.TOMTOM_KEY };
+  const t1 = Date.now();
+  const r = await trasaTomTom(new URL('https://x/trasa?p=58.3859,24.4971:54.6872,25.2797&t=40&h=4&hz=1&tun=E&d=test'), env2);  // Parnawa -> Wilno
+  const j = await r.json();
+  console.log('trasa TomTom: HTTP', r.status, 'km', (j.len / 1000).toFixed(0), 'czas', Math.round(j.time / 60), 'min, TomTom', j.ms, 'ms, razem', Date.now() - t1, 'ms, punktow', j.pts && j.pts.length, j.blad || '');
+}

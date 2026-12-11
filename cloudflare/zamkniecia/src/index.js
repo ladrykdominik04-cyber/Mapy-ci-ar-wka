@@ -1,6 +1,8 @@
 // Husaria Navi: zamknięcia dróg od drogowców, odświeżane co 5 minut (Cloudflare Workers, Cron Trigger).
 // GET /zamkniecia.json -> {"v": czas, "z": [...]}   (format jak tools/utrudnienia.py)
 // GET /stan            -> stan każdego źródła (kiedy ostatnio się udało, ile pozycji, błąd)
+// GET /trasa?p=lat,lon:lat,lon[:...]&t=40&h=4&s=2.55&l=16.5&ax=11.5&n=5&v=90&hz=1&tun=E&d=<id telefonu>
+//                      -> {len, time, pts:[[lon,lat],...]} trasa ciężarówki z TomToma (klucz w sekrecie TOMTOM_KEY)
 //
 // Pozycja z: {k: kraj, t: "pelne"|"zjazd"|"tir"|"lim", n: nazwa, w: [[od, do], ...] (unix, null = nieznane; [] = trwa),
 //             p: [[lon, lat, kurs|null], ...], g?: {m: tony, n: nacisk osi t, h: wys. m, s: szer. m, l: dł. m}}
@@ -19,6 +21,7 @@ export default {
       if (!t) { ctx.waitUntil(odswiez(env)); return new Response('{"v":null,"z":[]}', { headers: nag }); }
       return new Response(t, { headers: { ...nag, 'Cache-Control': 'public, max-age=60' } });
     }
+    if (u.pathname === '/trasa') return trasaTomTom(u, env);
     if (u.pathname === '/stan') return new Response((await env.KV.get('stan')) || '{}', { headers: nag });
     return new Response('Husaria Navi: /zamkniecia.json, /stan', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   },
@@ -260,4 +263,45 @@ async function zrodloFi(teraz) {
     }
   }
   return out;
+}
+
+
+// ---------- TomTom: trasa dla ciężarówki (klucz ukryty, limit dzienny na telefon) ----------
+const LIMIT_DZIENNY = 60;
+export async function trasaTomTom(u, env) {
+  const nag = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  const blad = (s, m) => new Response(JSON.stringify({ blad: m }), { status: s, headers: nag });
+  if (!env.TOMTOM_KEY) return blad(503, 'brak klucza');
+  const p = (u.searchParams.get('p') || '').split(':').map(x => x.split(',').map(Number)).filter(x => x.length === 2 && x.every(isFinite));
+  if (p.length < 2 || p.length > 25) return blad(400, 'zle punkty');
+  const d = (u.searchParams.get('d') || 'anon').replace(/[^\w-]/g, '').slice(0, 40);
+  const dzien = new Date().toISOString().slice(0, 10), kl = 'lim:' + dzien + ':' + d;
+  const ile = +((await env.KV.get(kl)) || 0);
+  if (ile >= LIMIT_DZIENNY) return blad(429, 'limit dzienny');
+  await env.KV.put(kl, String(ile + 1), { expirationTtl: 2 * 86400 });
+  const q = (k, def) => { const v = parseFloat(u.searchParams.get(k)); return isFinite(v) && v > 0 ? v : def; };
+  const par = new URLSearchParams({
+    travelMode: 'truck', routeType: 'fastest', traffic: 'true', vehicleCommercial: 'true',
+    vehicleWeight: String(Math.round(q('t', 40) * 1000)), vehicleAxleWeight: String(Math.round(q('ax', 11.5) * 1000)),
+    vehicleNumberOfAxles: String(Math.round(q('n', 5))), vehicleLength: String(q('l', 16.5)), vehicleWidth: String(q('s', 2.55)),
+    vehicleHeight: String(q('h', 4)), vehicleMaxSpeed: String(Math.round(q('v', 90))), key: env.TOMTOM_KEY,
+  });
+  if (u.searchParams.get('hz') === '1') par.set('vehicleLoadType', 'otherHazmatGeneral');
+  const tun = (u.searchParams.get('tun') || '').toUpperCase();
+  if (/^[BCDE]$/.test(tun)) par.set('vehicleAdrTunnelRestrictionCode', tun);
+  const av = []; if (u.searchParams.get('tolls') === '1') av.push('tollRoads'); if (u.searchParams.get('ferry') === '1') av.push('ferries'); if (u.searchParams.get('hw') === '1') av.push('motorways');
+  for (const a of av) par.append('avoid', a);
+  const url = 'https://api.tomtom.com/routing/1/calculateRoute/' + p.map(x => x[0].toFixed(6) + ',' + x[1].toFixed(6)).join(':') + '/json?' + par;
+  const t0 = Date.now();
+  let j;
+  try { const r = await fetch(url); j = await r.json(); if (!r.ok) return blad(502, (j.detailedError && j.detailedError.message) || ('HTTP ' + r.status)); }
+  catch (e) { return blad(502, String(e.message || e)); }
+  const tr = j.routes && j.routes[0];
+  if (!tr) return blad(502, 'brak trasy');
+  const pts = [];
+  for (const leg of tr.legs || []) for (const pt of leg.points || []) {
+    const q2 = [+pt.longitude.toFixed(5), +pt.latitude.toFixed(5)], o = pts[pts.length - 1];
+    if (!o || Math.abs(o[0] - q2[0]) + Math.abs(o[1] - q2[1]) > 0.0004) pts.push(q2);  // ok. co 30-40 m
+  }
+  return new Response(JSON.stringify({ len: tr.summary.lengthInMeters, time: tr.summary.travelTimeInSeconds, korki: tr.summary.trafficDelayInSeconds || 0, ms: Date.now() - t0, pts }), { headers: nag });
 }
