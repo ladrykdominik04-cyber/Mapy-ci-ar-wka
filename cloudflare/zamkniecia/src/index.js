@@ -20,6 +20,7 @@ export default {
     if (u.pathname === '/trasa') return trasaTomTom(u, env);
     if (u.pathname === '/korki') return korkiTomTom(req, u, env);
     if (u.pathname === '/szukaj') return szukajTomTom(u, env);
+    if (u.pathname === '/pogoda') return pogoda(u, ctx);
     if (u.pathname === '/stan') return new Response(JSON.stringify({ ok: true, tomtom: !!env.TOMTOM_KEY }), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' } });
     return new Response('Skrzydlata Navi: /trasa, /korki, /szukaj', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   },
@@ -430,3 +431,38 @@ async function pobierzGz(url) {
 async function zrodloNl() { return datexZamkniecia(await pobierzGz('https://opendata.ndw.nu/actueel_beeld.xml.gz'), 'nl', false); }
 async function zrodloLu() { return datexZamkniecia(await pobierz('https://cita.lu/info_trafic/datex/situationrecord36', 'text'), 'lu', true); }
 async function zrodloFr() { return datexZamkniecia(await pobierzGz('http://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/content.xml'), 'fr', false); }
+
+
+// ---------- Pogoda na trasie: MET Norway (api.met.no, darmowe także komercyjnie, licencja CC BY 4.0) ----------
+// GET /pogoda?p=lat,lon:lat,lon... (do 20 punktów) -> {pkt:[{p:[lat,lon], g:[[unix, temp °C, poryw m/s, kierunek wiatru °, opad mm/h, symbol], ...]}]}
+// Odpowiedzi MET trzymamy w pamięci podręcznej Cloudflare (punkt zaokrąglony do 0,05°), żeby nie pytać ich za często.
+const MET_UA = { 'User-Agent': 'SkrzydlataNavi/1.0 github.com/ladrykdominik04-cyber/Mapy-ci-ar-wka' };
+export async function pogoda(u, ctx) {
+  const nag = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
+  const p = (u.searchParams.get('p') || '').split(':').map(x => x.split(',').map(Number)).filter(x => x.length === 2 && x.every(isFinite)).slice(0, 20);
+  if (!p.length) return new Response(JSON.stringify({ blad: 'zle punkty' }), { status: 400, headers: nag });
+  const pkt = await Promise.all(p.map(async ([la, lo]) => {
+    const lat = (Math.round(la * 20) / 20).toFixed(2), lon = (Math.round(lo * 20) / 20).toFixed(2);
+    const url = 'https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=' + lat + '&lon=' + lon;
+    const c = typeof caches !== 'undefined' ? caches.default : null, k = new Request('https://pogoda.local/' + lat + ',' + lon);
+    let g = null;
+    if (c) { const r = await c.match(k); if (r) g = await r.json(); }
+    if (!g) {
+      try {
+        const r = await fetch(url, { headers: MET_UA });
+        if (!r.ok) return { p: [+lat, +lon], blad: 'HTTP ' + r.status };
+        const j = await r.json(), teraz = Date.now() / 1000;
+        g = [];
+        for (const s of (j.properties && j.properties.timeseries) || []) {
+          const t = Date.parse(s.time) / 1000; if (t < teraz - 3600) continue; if (t > teraz + 30 * 3600) break;
+          const d = s.data.instant.details, n1 = s.data.next_1_hours;
+          g.push([t, d.air_temperature, d.wind_speed_of_gust != null ? d.wind_speed_of_gust : +(d.wind_speed * 1.5).toFixed(1), d.wind_from_direction,
+            n1 && n1.details ? n1.details.precipitation_amount : null, n1 && n1.summary ? n1.summary.symbol_code : '']);
+        }
+        if (c) ctx.waitUntil(c.put(k, new Response(JSON.stringify(g), { headers: { 'Cache-Control': 'max-age=3600' } })));
+      } catch (e) { return { p: [+lat, +lon], blad: String(e.message || e) }; }
+    }
+    return { p: [+lat, +lon], g };
+  }));
+  return new Response(JSON.stringify({ pkt, zrodlo: 'MET Norway' }), { headers: nag });
+}

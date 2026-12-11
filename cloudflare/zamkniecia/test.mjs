@@ -40,3 +40,12 @@ if (process.env.TOMTOM_KEY) {
   console.log('korki: HTTP', r.status, 'punktów wysłano', co.length, 'nasza', j.ref && Math.round(j.ref.len / 1000) + ' km ' + Math.round(j.ref.time / 60) + ' min (korki ' + Math.round(j.ref.korki / 60) + ' min)',
     'lepsza', j.alt ? Math.round(j.alt.len / 1000) + ' km ' + Math.round(j.alt.time / 60) + ' min' : 'brak', j.ms + ' ms, razem', Date.now() - t1, 'ms', j.blad || '');
 }
+// Test /pogoda: Pärnu, Ryga, Kowno
+{
+  const { pogoda } = await import('./src/index.js');
+  const t1 = Date.now();
+  const r = await pogoda(new URL('https://x/pogoda?p=58.38,24.5:56.95,24.1:54.9,23.9'), { waitUntil() {} });
+  const j = await r.json();
+  console.log('pogoda: HTTP', r.status, Date.now() - t1, 'ms', JSON.stringify(j.pkt.map(x => ({ p: x.p, godzin: x.g && x.g.length, pierwsza: x.g && x.g[0], blad: x.blad }))));
+  if (!j.pkt.every(x => x.g && x.g.length > 10)) process.exit(1);
+}
