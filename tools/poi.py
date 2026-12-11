@@ -267,7 +267,7 @@ class Main(osmium.SimpleHandler):
         tl = [tile(lon, lat)]
         for k in ks:
             if k == 'cam':
-                self.o.add(k, 'n', n.id, pick(tags, ['highway', 'direction', 'maxspeed']), [lon, lat], tl)
+                self.o.add(k, 'n', n.id, pick(tags, ['highway', 'direction', 'maxspeed', 'maxspeed:hgv', 'maxspeed:hgv:conditional']), [lon, lat], tl)
             elif k == 'park':
                 self.o.add(k, 'n', n.id, pick(tags, PARK_KEEP), [lon, lat], tl)
             elif k == 'fuel':
