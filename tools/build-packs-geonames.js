@@ -19,7 +19,7 @@ for(const cc of Object.keys(CN)){
     const a=adm[cc+'.'+c[10]];
     const row=[c[1],+(+c[4]).toFixed(4),+(+c[5]).toFixed(4),(a?a+', ':'')+CN[cc],+c[14]||0];
     if((+c[14]||0)>=10000||WAZNE.has(c[7])){const u=new Set([nk(c[1]),nk(c[2])]),alt=[];
-      for(const x of (c[3]||'').split(',')){const t=x.trim();if(!LAT.test(t)||/\d/.test(t))continue;const k=nk(t);if(u.has(k))continue;u.add(k);alt.push(t);if(alt.length>=12)break}
+      for(const x of (c[3]||'').split(',')){const t=x.trim();if(!LAT.test(t)||/\d/.test(t))continue;const k=nk(t);if(u.has(k))continue;u.add(k);alt.push(t);if(alt.length>=60)break}
       if(alt.length)row.push(alt.join('|'))}
     rows.push(row);
   }
