@@ -4,7 +4,7 @@ utrudnienia/zamkniecia.json dla aplikacji.
 
 Format wyjścia:
 {"v": "2026-12-11T02:00:00Z",
- "z": [{"k": "de", "t": "pelne"|"zjazd"|"tir" (zamknięte dla ciężarówek), "n": "A7 Kassel -> Hannover", "od": unix|null, "do": unix|null,
+ "z": [{"k": "de", "t": "pelne"|"zjazd"|"tir" (zamknięte dla ciężarówek), "n": "A7 Kassel -> Hannover", "w": [[od, do], ...] (unix, null = nieznane; [] = trwa),
         "p": [[lon, lat, kurs], ...]}]}
 p: 1-3 punkty na zamkniętym odcinku z kierunkiem jazdy (stopnie), żeby zamknąć tylko jedną jezdnię.
 
@@ -14,6 +14,7 @@ Każde źródło jest w osobnej funkcji; błąd jednego nie psuje reszty.
 """
 import json, math, os, re, sys, time, urllib.request
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 UA = {'User-Agent': 'HusariaNavi/1.0 (github.com/ladrykdominik04-cyber/Mapy-ci-ar-wka)'}
 
@@ -52,17 +53,41 @@ def punkty(coords, ile=3):
     return out
 
 
-def czas_de(desc, slowo):
-    """Z opisu Autobahn GmbH: 'Beginn: 10.12.26 um 20:00' / 'Ende: 11.12.26 um 05:00' -> unix (czas niemiecki)."""
+BERLIN = ZoneInfo('Europe/Berlin')
+
+
+def _ts(d, hm):
+    dd, mm, yy = d.split('.')
+    y = int(yy) + (2000 if len(yy) == 2 else 0)
+    h, mi = hm.split(':')
+    if int(h) == 24:
+        return int(datetime(y, int(mm), int(dd), 23, 59, tzinfo=BERLIN).timestamp()) + 60
+    return int(datetime(y, int(mm), int(dd), int(h), int(mi), tzinfo=BERLIN).timestamp())
+
+
+def okna_de(desc):
+    """Okna czasowe zamknięcia z opisu Autobahn GmbH -> [[od, do], ...] (unix).
+    Wzory: '13.12.26 von 05:00 bis 10:00 Uhr', '15.12.26 19:00 bis zum 16.12.26 05:00 Uhr',
+    'Beginn: 10.12.26 um 20:00' + 'Ende: 11.12.26 um 05:00'."""
+    D = r'(\d{2}\.\d{2}\.\d{2,4})'; H = r'(\d{1,2}:\d{2})'
+    out, beg, end = [], None, None
     for linia in desc or []:
-        m = re.search(slowo + r':\s*(\d{2})\.(\d{2})\.(\d{2,4})\s*um\s*(\d{1,2}):(\d{2})', str(linia))
-        if m:
-            d, mo, y, h, mi = m.groups()
-            y = int(y) + (2000 if len(y) == 2 else 0)
-            # Niemcy: CET/CEST; przybliżenie: marzec-październik +2, reszta +1
-            off = 2 if 3 < int(mo) < 11 else 1
-            return int(datetime(y, int(mo), int(d), int(h), int(mi), tzinfo=timezone.utc).timestamp()) - off * 3600
-    return None
+        s = str(linia)
+        for m in re.finditer(D + r'\s+(?:von\s+)?' + H + r'\s+bis\s+(?:zum\s+)?' + D + r'\s+(?:um\s+)?' + H, s):
+            out.append([_ts(m.group(1), m.group(2)), _ts(m.group(3), m.group(4))])
+        for m in re.finditer(D + r'\s+von\s+' + H + r'\s+bis\s+' + H + r'(?!\S*\.\d)', s):
+            a, b = _ts(m.group(1), m.group(2)), _ts(m.group(1), m.group(3))
+            if b <= a:
+                b += 86400
+            if not any(o[0] == a for o in out):
+                out.append([a, b])
+        m = re.search(r'Beginn:\s*' + D + r'\s*um\s*' + H, s)
+        if m: beg = _ts(m.group(1), m.group(2))
+        m = re.search(r'Ende:\s*' + D + r'\s*um\s*' + H, s)
+        if m: end = _ts(m.group(1), m.group(2))
+    if not out and (beg or end):
+        out.append([beg, end])
+    return out
 
 
 def zrodlo_de():
@@ -97,18 +122,17 @@ def zrodlo_de():
             if dt == 'CLOSURE_ENTRY_EXIT':
                 p = p[:1]
             desc = it.get('description') or []
-            if dt == 'CLOSURE' and not czas_de(desc, 'Ende') and os.environ.get('DEBUG_DE'):
-                print('OPIS', json.dumps({k: it.get(k) for k in ('title', 'subtitle', 'description', 'startTimestamp', 'future', 'isBlocked', 'impact')}, ensure_ascii=False)[:900])
-            od = czas_de(desc, 'Beginn')
-            do = czas_de(desc, 'Ende')
-            if not od and it.get('startTimestamp'):
+            w = okna_de(desc)
+            if not w and it.get('future') in (True, 'true'):
+                continue  # przyszłe bez znanych godzin: pomijamy, żeby nie blokować na zapas
+            if not w and it.get('startTimestamp'):
                 try:
-                    od = int(datetime.fromisoformat(it['startTimestamp'].replace('Z', '+00:00')).timestamp())
+                    w = [[int(datetime.fromisoformat(it['startTimestamp'].replace('Z', '+00:00')).timestamp()), None]]
                 except Exception:
                     pass
             nazwa = ' '.join(x for x in [it.get('title', ''), it.get('subtitle', '')] if x).strip()
             out.append({'k': 'de', 't': 'pelne' if dt == 'CLOSURE' else ('tir' if dt.startswith('CLOSURE_LOAD') else 'zjazd'), 'n': nazwa[:120],
-                        'od': od, 'do': do, 'p': p})
+                        'w': w, 'p': p})
         time.sleep(0.2)
     print('de: dróg', len(drogi), 'typy', typy, 'zapisane', len(out))
     return out
@@ -123,8 +147,19 @@ def main(dst):
             ok += 1
         except Exception as e:
             print(f.__name__, 'nie wyszło:', e)
-    # tylko trwające albo zaczynające się w ciągu 48 h; bez tych, które już się skończyły
-    wszystko = [z for z in wszystko if not (z['do'] and z['do'] < teraz) and not (z['od'] and z['od'] > teraz + 48 * 3600)]
+    # okna: bez zakończonych i bez zaczynających się później niż za 48 h; [] = trwa bez znanego końca
+    wynik, byly = [], set()
+    for z in wszystko:
+        klucz = (z['n'], tuple(z['p'][0][:2]))
+        if klucz in byly:
+            continue
+        byly.add(klucz)
+        if z['w']:
+            z['w'] = [o for o in z['w'] if not (o[1] and o[1] < teraz) and not (o[0] and o[0] > teraz + 48 * 3600)]
+            if not z['w']:
+                continue
+        wynik.append(z)
+    wszystko = wynik
     if not ok:
         print('Żadne źródło nie odpowiedziało: nie nadpisuję pliku (żeby nie skasować ostatnich dobrych).')
         return 1
