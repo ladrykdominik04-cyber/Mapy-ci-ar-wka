@@ -185,12 +185,12 @@ def zrodlo_lt():
             if rt == 'roadClosed':
                 pel = True
             elif v:
-                key = {'weightLimit': 'm', 'heightLimit': 'h', 'widthLimit': 's', 'axleLoadLimit': 'n', 'lengthLimit': 'l'}.get(rt)
+                key = {'weightLimit': 'm', 'heightLimit': 'h', 'widthLimit': 's', 'axleLoadLimit': 'n', 'axleWeightLimit': 'n', 'lengthLimit': 'l'}.get(rt)
                 if key:
                     g[key] = float(v)
         if not pel and not g:
             continue
-        if d in ('POSITIVE', 'FORWARD'):
+        if d in ('POSITIVE', 'FORWARD', 'ONE_DIRECTION'):  # jeden kierunek: zgodnie z kolejnością punktów
             p = punkty(coords)
         elif d in ('NEGATIVE', 'BACKWARD'):
             p = punkty(coords[::-1])
@@ -236,7 +236,10 @@ def zrodlo_es():
             continue
         kier = txt(sr, 'tpegDirectionRoad') or txt(sr, 'tpegDirection')
         coords = [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b]
-        p = punkty_bez(coords) if kier in ('both', 'allDirections', 'bothWays', '') else punkty(coords)
+        obie = kier in ('both', 'allDirections', 'bothWays', '')
+        if mt == 'carriagewayClosures' and obie:
+            continue  # zamknięta jedna jezdnia, ale nie wiadomo która: nie blokujemy obu
+        p = punkty_bez(coords) if obie else punkty(coords)
         nazwa = (txt(sr, 'roadName') + ' ' + (txt(sr, 'municipality') or '')).strip()
         out.append({'k': 'es', 't': 'pelne', 'n': nazwa[:120], 'w': [[iso(txt(sr, 'overallStartTime')), iso(txt(sr, 'overallEndTime'))]], 'p': p})
     print('es: typy', typy, 'zapisane', len(out))
@@ -295,7 +298,7 @@ def zrodlo_fi():
                 for c in an.get('features') or []:
                     nm = (c.get('name') or '')
                     cechy[nm[:40]] = cechy.get(nm[:40], 0) + 1
-                    if re.match(r'(?i)^tie suljettu', nm):
+                    if re.match(r'(?i)^tie (on )?suljettu', nm):
                         pel = True
                     m = re.search(r'(?i)(?:painorajoitus|ajoneuvon suurin sallittu massa|massa)\D{0,20}(\d+(?:[.,]\d+)?)\s*t', nm)
                     if m and 'weight' in sciezka:
@@ -310,7 +313,7 @@ def zrodlo_fi():
                     for r in faza.get('restrictions') or []:
                         rt = r.get('type') or ''
                         typy[rt] = typy.get(rt, 0) + 1
-                        if rt in ('ROAD_CLOSED', 'CLOSED', 'ROAD_CLOSURE'):
+                        if rt.lower() in ('road closed', 'road_closed', 'closed', 'road closure'):
                             pel = True
                             okna += okna_fi(faza, teraz)
                 if not pel and not lim:
