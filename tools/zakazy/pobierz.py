@@ -267,17 +267,26 @@ def kraj_fi(zapisz):
 
 
 # ---------- Francja: zbiory departamentów i miast (data.gouv.fr, Licence Ouverte) ----------
+ODS = 'https://{}/api/explore/v2.1/catalog/datasets/{}/exports/geojson'
+# (adres, pole z wartością, pole z rodzajem ograniczenia albo stały tag)
 ZBIORY_FR = [
-    'https://opendata.hauts-de-seine.fr/api/explore/v2.1/catalog/datasets/gabarits-et-limitation-de-poids-des-ponts/exports/geojson',
-    'https://data.mulhouse-alsace.fr/api/explore/v2.1/catalog/datasets/68224_limitation-de-tonnage-sur-les-voies-et-places-de-mulhouse/exports/geojson',
-    'https://data.maine-et-loire.fr/api/explore/v2.1/catalog/datasets/224900019_limitation-de-tonnage-en-maine-et-loire/exports/geojson',
-    'https://data.maine-et-loire.fr/api/explore/v2.1/catalog/datasets/224900019_limitation-de-gabarit-en-maine-et-loire/exports/geojson',
-    'https://data.cannes.fr/api/explore/v2.1/catalog/datasets/limitation-de-gabarit/exports/geojson',
-    'https://departement-ain.opendata.arcgis.com/api/download/v1/items/4e500b6034534219bea91817abb4341e/geojson?layers=14',
-    'https://data.lamayenne.fr/api/explore/v2.1/catalog/datasets/225300011_limitations-tonnage-routes-departementales/exports/geojson',
+    (ODS.format('opendata.hauts-de-seine.fr', 'gabarits-et-limitation-de-poids-des-ponts'), 'limite', 'nature'),
+    (ODS.format('data.mulhouse-alsace.fr', '68224_limitation-de-tonnage-sur-les-voies-et-places-de-mulhouse'), 'poids_limi', 'maxweight'),
+    (ODS.format('data.maine-et-loire.fr', '224900019_limitation-de-tonnage-en-maine-et-loire'), 'limitation', 'maxweight'),
+    (ODS.format('data.maine-et-loire.fr', '224900019_limitation-de-gabarit-en-maine-et-loire'), 'valeur_limitation', 'nature_contrainte'),
+    (ODS.format('data.cannes.fr', 'limitation-de-gabarit'), 'signvert', 'jednostka'),
+    ('https://departement-ain.opendata.arcgis.com/api/download/v1/items/4e500b6034534219bea91817abb4341e/geojson?layers=14', 'tonnage', 'maxweight'),
+    (ODS.format('data.lamayenne.fr', '225300011_limitations-tonnage-routes-departementales'), 'tonnage', 'maxweight'),
 ]
-KLUCZE = [('maxheight', ('hauteur', 'haut', 'gabarit_h', 'h_max', 'hmax')), ('maxwidth', ('largeur', 'larg')),
-          ('maxlength', ('longueur', 'long')), ('maxaxleload', ('essieu',)), ('maxweight', ('tonnage', 'poids', 'charge', 'ptac', 'masse', 'limit', 'valeur'))]
+
+
+def rodzaj(txt):
+    t = str(txt).lower()
+    for tag, sl in (('maxheight', ('haut',)), ('maxwidth', ('larg',)), ('maxlength', ('long',)), ('maxaxleload', ('essieu',)),
+                    ('maxweight', ('poids', 'tonn', 'charge', 'masse'))):
+        if any(x in t for x in sl):
+            return tag
+    return None
 
 
 def liczba(x):
@@ -285,61 +294,46 @@ def liczba(x):
     return float(m.group(1).replace(',', '.')) if m else None
 
 
-def geojson_ogolny(url, zapisz, kod):
+def geojson_fr(url, pole, rodz, zapisz, kod):
     j = json.loads(get(url))
     n = 0; pierwszy = True
     for f in j.get('features', []):
         p = f.get('properties') or {}; g = f.get('geometry') or {}
         if pierwszy:
             print('   pola:', {k: (str(v)[:30]) for k, v in list(p.items())[:25]}, flush=True); pierwszy = False
-        znal = {}
-        for k, v in p.items():
-            kl = k.lower()
-            if v is None or any(z in kl for z in ('id', 'date', 'num', 'code', 'pr_', 'abs', 'cumul', 'geo', 'shape', 'x_', 'y_', 'lat', 'lon', 'insee', 'route', 'nom')):
-                continue
-            for tag, slowa in KLUCZE:
-                if any(sl in kl for sl in slowa) and tag not in znal:
-                    w = liczba(v)
-                    if w is None:
-                        continue
-                    if tag in ('maxheight', 'maxwidth', 'maxlength') and w > 30:
-                        w /= 100.0
-                    if tag in ('maxweight', 'maxaxleload') and w > 100:
-                        w /= 1000.0
-                    ok = {'maxheight': 1.5 < w < 4.7, 'maxwidth': 1.5 < w < 3.5, 'maxlength': 4 < w < 25,
-                          'maxweight': 2 < w < 60, 'maxaxleload': 1 < w < 13}[tag]
-                    if ok:
-                        znal[tag] = w
-                    break
-        if not znal:
+        surowa = p.get(pole)
+        w = liczba(surowa)
+        if w is None:
+            continue
+        if rodz.startswith('max'):
+            tag = rodz
+        elif rodz == 'jednostka':   # np. "3.5T" albo "3,20 m"
+            tag = 'maxweight' if re.search(r'\d\s*t', str(surowa).lower()) else ('maxheight' if re.search(r'\d\s*m', str(surowa).lower()) else None)
+        else:
+            tag = rodzaj(p.get(rodz))
+        if not tag:
+            continue
+        if tag in ('maxheight', 'maxwidth', 'maxlength') and w > 30:
+            w /= 100.0
+        if tag in ('maxweight', 'maxaxleload') and w > 100:
+            w /= 1000.0
+        if not {'maxheight': 1.5 < w < 4.7, 'maxwidth': 1.5 < w < 3.5, 'maxlength': 4 < w < 25, 'maxweight': 2 < w < 60, 'maxaxleload': 1 < w < 13}[tag]:
             continue
         typ = g.get('type'); c = g.get('coordinates')
-        linie = []
-        if typ == 'Point':
-            pts = [c]
-        elif typ == 'LineString':
-            linie = [c]
-        elif typ == 'MultiLineString':
-            linie = c
-        elif typ == 'MultiPoint':
-            pts = c
-        else:
-            continue
-        for t, v in znal.items():
-            if linie:
-                for ln in linie:
-                    if len(ln) >= 2:
-                        zapisz({'t': t, 'v': round(v, 2), 'g': uprosc([[a[0], a[1]] for a in ln]), 'z': kod}); n += 1
-            else:
-                for q in pts:
-                    zapisz({'t': t, 'v': round(v, 2), 'p': [round(q[0], 6), round(q[1], 6)], 'z': kod}); n += 1
+        linie = c if typ == 'MultiLineString' else ([c] if typ == 'LineString' else [])
+        pts = [c] if typ == 'Point' else (c if typ == 'MultiPoint' else [])
+        for ln in linie:
+            if len(ln) >= 2:
+                zapisz({'t': tag, 'v': round(w, 2), 'g': uprosc([[a[0], a[1]] for a in ln]), 'z': kod}); n += 1
+        for q in pts:
+            zapisz({'t': tag, 'v': round(w, 2), 'p': [round(q[0], 6), round(q[1], 6)], 'z': kod}); n += 1
     return n
 
 
 def kraj_fr(zapisz):
-    for u in ZBIORY_FR:
+    for u, pole, rodz in ZBIORY_FR:
         try:
-            n = geojson_ogolny(u, zapisz, 'fr/' + u.split('/')[2])
+            n = geojson_fr(u, pole, rodz, zapisz, 'fr/' + u.split('/')[2])
             print(f'  FR {u.split("/")[2]} {u.split("/")[-3][:50]}: {n}', flush=True)
         except Exception as e:
             print('  FR błąd', u[:90], e, flush=True)
