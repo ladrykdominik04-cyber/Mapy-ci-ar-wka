@@ -60,6 +60,8 @@ def wczytaj(pliki, bbox):
                 if bbox and not any(bbox[0] <= x <= bbox[2] and bbox[1] <= y <= bbox[3] for x, y in pts):
                     continue
                 # ograniczenia równe ogólnym limitom (4 m, 2,55 m, 44 t, 11,5 t, 18,75 m) nic nie zmieniają — pomijamy
+                if r['t'] == 'hazmat':
+                    feats.append(r); continue
                 if r['v'] >= {'maxheight': 4.0, 'maxwidth': 2.55, 'maxweight': 44, 'maxaxleload': 11.5, 'maxlength': 18.75}.get(r['t'], 1e9):
                     continue
                 feats.append(r)
@@ -160,11 +162,11 @@ def main():
             ok_lin += 1
         for wid in trafione:
             st = nowe[wid].get(r['t'])
-            nowe[wid][r['t']] = min(st, r['v']) if st else r['v']
+            nowe[wid][r['t']] = r['v'] if r['t'] == 'hazmat' else (min(st, r['v']) if st else r['v'])
     for i, (d, wid) in h.pkt.items():
         r = feats[i]; ok_pkt += 1
         st = nowe[wid].get(r['t'])
-        nowe[wid][r['t']] = min(st, r['v']) if st else r['v']
+        nowe[wid][r['t']] = r['v'] if r['t'] == 'hazmat' else (min(st, r['v']) if st else r['v'])
     nlin = sum(1 for r in feats if 'g' in r)
     print(f'dopasowane: linie {ok_lin}/{nlin}, znaki {ok_pkt}/{len(feats) - nlin}', flush=True)
 
@@ -176,6 +178,10 @@ def main():
             ver, nds, tg = h.drogi[wid]
             zmiana = False
             for t, v in tagi.items():
+                if t == 'hazmat':
+                    if tg.get('hazmat') != 'no':
+                        tg['hazmat'] = 'no'; zmiana = True
+                    continue
                 st = wartosc(tg.get(t)) if t in tg else None
                 if st is None or v < st - 0.01:
                     tg[t] = ('%g' % v); zmiana = True

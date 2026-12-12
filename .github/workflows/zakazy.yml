@@ -16,7 +16,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Pobierz dane państw
-        run: python3 tools/zakazy/pobierz.py ${{ inputs.kraje }}
+        run: |
+          sudo mkdir -p /mnt/w && sudo chown $USER /mnt/w
+          pip install -q shapely pyproj
+          python3 tools/zakazy/pobierz.py ${{ inputs.kraje }}
       - name: Sprawdź nakładanie na mapę
         if: inputs.test != ''
         continue-on-error: true

@@ -213,7 +213,60 @@ def kraj_lu(zapisz):
     print(f'  LU: {n} ograniczeń', flush=True)
 
 
-KRAJE = {'no': kraj_no, 'nl': kraj_nl, 'lu': kraj_lu}
+# ---------- Finlandia: Digiroad (Väylävirasto/Fintraffic), CC BY 4.0; kopia na mirrors.nic.funet.fi ----------
+DIGIROAD = 'https://mirrors.nic.funet.fi/index/geodata/vayla/digiroad/2025/Digiroad_K/gpkg/KokoSuomi_Digiroad_K_GeoPackage.gpkg'
+TAB_FI = {'DR_SUURIN_SALLITTU_KORKEUS_K': 'maxheight', 'DR_SUURIN_SALLITTU_MASSA_K': 'maxweight',
+          'DR_YHDISTELMAN_SUURIN_SALLITTU_MASSA_K': 'maxweight', 'DR_SUURIN_SALLITTU_AKSELIMASSA_K': 'maxaxleload',
+          'DR_SUURIN_SALLITTU_LEVEYS_K': 'maxwidth', 'DR_SUURIN_SALLITTU_PITUUS_K': 'maxlength'}
+
+
+def gpkg_geom(b):
+    import struct
+    from shapely import wkb
+    flags = b[3]; env = (flags >> 1) & 7
+    off = 8 + {0: 0, 1: 32, 2: 48, 3: 48, 4: 64}.get(env, 0)
+    return wkb.loads(bytes(b[off:]))
+
+
+def kraj_fi(zapisz):
+    import os, sqlite3, subprocess
+    from pyproj import Transformer
+    plik = os.environ.get('DIGIROAD_GPKG', '/mnt/w/fi.gpkg')
+    if not os.path.exists(plik):
+        os.makedirs(os.path.dirname(plik), exist_ok=True)
+        subprocess.run(['curl', '-sSfL', '--retry', '5', '--retry-delay', '30', '-o', plik, DIGIROAD], check=True)
+    tr = Transformer.from_crs(3067, 4326, always_xy=True)
+    c = sqlite3.connect(plik)
+    def linie(g):
+        gs = getattr(g, 'geoms', [g])
+        for x in gs:
+            pts = [list(tr.transform(p[0], p[1])) for p in x.coords]
+            if len(pts) >= 2:
+                yield uprosc(pts)
+    for tab, t in TAB_FI.items():
+        n = 0
+        for oid, geom, arvo in c.execute(f'select ID, geom, ARVO from "{tab}"'):
+            if arvo is None or geom is None:
+                continue
+            v = float(arvo)
+            if t in ('maxheight', 'maxwidth', 'maxlength') and v > 30:
+                v /= 100.0   # cm -> m
+            if t in ('maxweight', 'maxaxleload') and v > 100:
+                v /= 1000.0  # kg -> t
+            for ln in linie(gpkg_geom(geom)):
+                zapisz({'t': t, 'v': round(v, 2), 'g': ln, 'z': f'fi/{tab[3:-2].lower()}/{oid}'}); n += 1
+        print(f'  Digiroad {tab}: {n}', flush=True)
+    # zakaz przewozu materiałów niebezpiecznych (VAK), tylko stały (bez godzin)
+    n = 0
+    for oid, geom, czas in c.execute('select ID, geom, VOIM_AIKA from "DR_VAK_RAJOITUS_K"'):
+        if geom is None or (czas and str(czas).strip()):
+            continue
+        for ln in linie(gpkg_geom(geom)):
+            zapisz({'t': 'hazmat', 'v': 'no', 'g': ln, 'z': f'fi/vak/{oid}'}); n += 1
+    print(f'  Digiroad VAK: {n}', flush=True)
+
+
+KRAJE = {'no': kraj_no, 'nl': kraj_nl, 'lu': kraj_lu, 'fi': kraj_fi}
 
 if __name__ == '__main__':
     import os
