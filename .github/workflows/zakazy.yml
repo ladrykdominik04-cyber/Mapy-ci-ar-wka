@@ -18,7 +18,7 @@ jobs:
       - name: Pobierz dane państw
         run: |
           sudo mkdir -p /mnt/w && sudo chown $USER /mnt/w
-          pip install -q shapely pyproj
+          pip install -q shapely pyproj openpyxl
           python3 tools/zakazy/pobierz.py ${{ inputs.kraje }}
       - name: Sprawdź nakładanie na mapę
         if: inputs.test != ''
