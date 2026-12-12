@@ -1,0 +1,37 @@
+name: Zakazy od państw (wysokość, masa, nacisk osi)
+# Oficjalne ograniczenia dla ciężarówek z otwartych baz państw -> zakazy/*.jsonl.gz
+# Co tydzień przed przebudową map (sobota 23:17 UTC) i na żądanie.
+on:
+  schedule: [{ cron: '17 19 * * 6' }]
+  workflow_dispatch:
+    inputs:
+      kraje: { description: 'kody krajów (puste = wszystkie)', default: '' }
+      test: { description: 'sprawdź nakładanie na mapie kraju (ścieżka Geofabrik, np. europe/luxembourg)', default: 'europe/luxembourg' }
+permissions: { contents: write }
+concurrency: { group: zakazy, cancel-in-progress: false }
+jobs:
+  pobierz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pobierz dane państw
+        run: python3 tools/zakazy/pobierz.py ${{ inputs.kraje }}
+      - name: Sprawdź nakładanie na mapę
+        if: inputs.test != ''
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool >/dev/null; pip install -q osmium
+          curl -sSfL --retry 5 --retry-delay 30 -o t.osm.pbf https://download.geofabrik.de/${{ inputs.test }}-latest.osm.pbf
+          osmium tags-filter -o drogi.osm.pbf t.osm.pbf w/highway
+          time python3 tools/zakazy/naloz.py drogi.osm.pbf z.osc zakazy/*.jsonl.gz
+          osmium apply-changes -o t2.osm.pbf t.osm.pbf z.osc
+          echo "Drogi z ograniczeniami przed/po:"; for k in maxheight maxweight maxaxleload maxlength maxwidth; do echo "$k: $(osmium tags-filter -o - -f opl t.osm.pbf w/$k 2>/dev/null | grep -c '^w') -> $(osmium tags-filter -o - -f opl t2.osm.pbf w/$k 2>/dev/null | grep -c '^w')"; done
+          rm -f *.osm.pbf z.osc
+      - name: Zapisz
+        run: |
+          ls -la zakazy/
+          git config user.email bot@mobilki && git config user.name "Mobilki bot"
+          git add zakazy/*.jsonl.gz
+          git diff --cached --quiet && exit 0
+          git commit -qm "Zakazy od państw $(date -u +%F)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 10; done

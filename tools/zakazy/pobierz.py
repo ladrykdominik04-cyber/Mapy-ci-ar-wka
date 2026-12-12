@@ -159,55 +159,58 @@ def kraj_nl(zapisz):
         print(f'  NDW {kod}: {n} znaków', flush=True)
 
 
-# ---------- Luksemburg: Datex II (Administration des ponts et chaussées / CITA) ----------
+# ---------- Luksemburg: Datex II (Administration des ponts et chaussées / CITA), rozporządzenie UE 2022/670 ----------
 def kraj_lu(zapisz):
     import xml.etree.ElementTree as ET
     x = ET.fromstring(get('https://cita.lu/info_trafic/datex/trafficregulation36'))
-    tag = lambda e: e.tag.split('}')[-1]
+    tg = lambda e: e.tag.split('}')[-1]
+    XSI = '{http://www.w3.org/2001/XMLSchema-instance}type'
+    MAPA = {'vehicleHeight': 'maxheight', 'vehicleWidth': 'maxwidth', 'vehicleLength': 'maxlength',
+            'heaviestAxleWeight': 'maxaxleload', 'grossVehicleWeight': 'maxweight'}
     n = 0
     for tro in x.iter():
-        if tag(tro) != 'trafficRegulationOrder':
+        if tg(tro) != 'trafficRegulationOrder':
             continue
-        # wartości ograniczeń (wysokość, szerokość, długość, nacisk osi, masa)
-        war = []
-        for e in tro.iter():
-            t = tag(e)
-            if t in ('heightCharacteristic', 'widthCharacteristic', 'lengthCharacteristic', 'heaviestAxleWeightCharacteristic', 'grossWeightCharacteristic'):
-                v = None
-                for s in e.iter():
-                    if tag(s) in ('vehicleHeight', 'vehicleWidth', 'vehicleLength', 'heaviestAxleWeight', 'grossVehicleWeight'):
-                        try:
-                            v = float(s.text)
-                        except (TypeError, ValueError):
-                            pass
-                if v:
-                    k = {'heightCharacteristic': 'maxheight', 'widthCharacteristic': 'maxwidth', 'lengthCharacteristic': 'maxlength',
-                         'heaviestAxleWeightCharacteristic': 'maxaxleload', 'grossWeightCharacteristic': 'maxweight'}[t]
-                    if k in ('maxweight', 'maxaxleload') and v > 100:
-                        v = v / 1000.0  # kg -> t
-                    war.append((k, v))
-        if not war:
-            continue
-        # geometria: współrzędne z rozszerzenia GNSS / posList
+        # geometria w stopniach (EPSG 4937/4326, kolejność lon lat [h]); pomijamy lokalny układ 9895
         linie = []
         for e in tro.iter():
-            if tag(e) in ('posList', 'gmlLineString') and e.text and e.text.strip():
-                c = [float(a) for a in e.text.split()]
-                if len(c) >= 4:
-                    linie.append([[c[i + 1], c[i]] if 45 < c[i] < 52 else [c[i], c[i + 1]] for i in range(0, len(c) - 1, 2)])
-            if tag(e) == 'coordinatesForDisplay':
-                la = lo = None
-                for s in e:
-                    if tag(s) == 'latitude': la = float(s.text)
-                    if tag(s) == 'longitude': lo = float(s.text)
-                if la and lo:
-                    linie.append([[lo, la]])
-        for k, v in war:
+            if tg(e) == 'gmlLineString' and ('4937' in (e.get('srsName') or '') or '4326' in (e.get('srsName') or '')):
+                dim = int(e.get('srsDimension') or 2)
+                for pl in e:
+                    if tg(pl) == 'posList' and pl.text:
+                        c = [float(a) for a in pl.text.split()]
+                        linie.append([[c[i], c[i + 1]] for i in range(0, len(c) - dim + 1, dim)])
+        if not linie:
+            continue
+        war = {}
+        for reg in tro.iter():
+            if tg(reg) != 'trafficRegulation':
+                continue
+            typ = next((e for e in reg if tg(e) == 'typeOfRegulation'), None)
+            if typ is None or 'AccessRestriction' not in (typ.get(XSI) or ''):
+                continue
+            if not any(tg(e) == 'accessRestrictionType' and e.text == 'noEntry' for e in typ.iter()):
+                continue
+            for ch in reg.iter():
+                if not tg(ch).endswith('Characteristic'):
+                    continue
+                op = next((e.text for e in ch if tg(e) == 'comparisonOperator'), '')
+                if op not in ('greaterThan', 'greaterThanOrEqualTo'):
+                    continue
+                for e in ch:
+                    if tg(e) in MAPA:
+                        try:
+                            v = float(e.text)
+                        except (TypeError, ValueError):
+                            continue
+                        k = MAPA[tg(e)]
+                        if k in ('maxweight', 'maxaxleload') and v > 100:
+                            v /= 1000.0
+                        war[k] = min(war.get(k, v), v)
+        for k, v in war.items():
             for ln in linie:
                 if len(ln) >= 2:
-                    zapisz({'t': k, 'v': v, 'g': uprosc(ln), 'z': 'lu/' + tro.get('id', '')}); n += 1
-                elif ln:
-                    zapisz({'t': k, 'v': v, 'p': ln[0], 'z': 'lu/' + tro.get('id', '')}); n += 1
+                    zapisz({'t': k, 'v': v, 'g': uprosc(ln), 'z': 'lu/' + (tro.get('id') or '')}); n += 1
     print(f'  LU: {n} ograniczeń', flush=True)
 
 
