@@ -610,7 +610,7 @@
  {
   "kod": "ie",
   "nazwa": "Irlandia",
-  "v": "2026-12-11",
+  "v": "2026-12-12",
   "core": [
    -14.4022,
    49.6,
@@ -625,18 +625,18 @@
   ],
   "mapa": {
    "plik": "ie-mapa",
-   "url": "ie-mapa-2026-12-11.mobk.xz",
-   "dl": 238108440
+   "url": "ie-mapa-2026-12-12.mobk.xz",
+   "dl": 192002848
   },
   "trasy": {
    "plik": "ie-trasy",
-   "url": "ie-trasy-2026-12-11.tar.xz",
-   "dl": 124272720
+   "url": "ie-trasy-2026-12-12.tar.xz",
+   "dl": 124203356
   },
   "poi": {
    "plik": "ie-poi",
-   "url": "ie-poi-2026-12-11.tar.xz",
-   "dl": 6412100
+   "url": "ie-poi-2026-12-12.tar.xz",
+   "dl": 6417684
   }
  },
  {
@@ -738,7 +738,7 @@
  {
   "kod": "lt",
   "nazwa": "Litwa",
-  "v": "2026-12-10",
+  "v": "2026-12-12",
   "core": [
    20.6186,
    53.8922,
@@ -753,18 +753,18 @@
   ],
   "mapa": {
    "plik": "lt-mapa",
-   "url": "lt-mapa-2026-12-10.mobk.xz",
-   "dl": 227803104
+   "url": "lt-mapa-2026-12-12.mobk.xz",
+   "dl": 172017048
   },
   "trasy": {
    "plik": "lt-trasy",
-   "url": "lt-trasy-2026-12-10.tar.xz",
-   "dl": 61579312
+   "url": "lt-trasy-2026-12-12.tar.xz",
+   "dl": 61485784
   },
   "poi": {
    "plik": "lt-poi",
-   "url": "lt-poi-2026-12-10.tar.xz",
-   "dl": 11884668
+   "url": "lt-poi-2026-12-12.tar.xz",
+   "dl": 12065920
   }
  },
  {
