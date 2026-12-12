@@ -302,8 +302,12 @@ def geojson_fr(url, pole, rodz, zapisz, kod):
         p = f.get('properties') or {}; g = f.get('geometry') or {}
         if pierwszy:
             print('   pola:', {k: (str(v)[:30]) for k, v in list(p.items())[:25]}, flush=True); pierwszy = False
-        surowa = p.get(pole)
-        w = liczba(surowa)
+        if pole == 'auto':  # pierwsze pole z wysokością/prześwitem
+            k_ = next((k for k in p if any(x in k.lower() for x in ('height', 'clearance', 'headroom', 'restrict')) and stopy(p[k]) is not None), None)
+            surowa = p.get(k_) if k_ else None
+        else:
+            surowa = p.get(pole)
+        w = stopy(surowa)
         if w is None:
             continue
         if rodz.startswith('max'):
@@ -331,6 +335,20 @@ def geojson_fr(url, pole, rodz, zapisz, kod):
     return n
 
 
+def stopy(x):
+    """Liczba z tekstu; 14'6\" albo 14ft 6in -> metry."""
+    t = str(x or '')
+    m = re.search(r"(\d+)\s*(?:'|ft|feet)\s*(\d+)?", t)
+    if m and not re.search(r'\d\s*m\b', t):
+        return round((int(m.group(1)) * 12 + int(m.group(2) or 0)) * 0.0254, 2)
+    return liczba(t)
+
+
+HUB = 'https://hub.arcgis.com/api/v3/datasets/{}/downloads/data?format=geojson&spatialRefId=4326'
+ZBIORY_GB = [(HUB.format('b33b145fd16c40c9a97bb2c49307ff14_0'), 'auto', 'maxheight'),   # Highland
+             (HUB.format('b4daceceb3504cfa8858b289ff29aea0_6'), 'auto', 'maxheight')]   # Perth and Kinross
+
+
 def kraj_fr(zapisz):
     for u, pole, rodz in ZBIORY_FR:
         try:
@@ -352,6 +370,12 @@ def kraj_gb(zapisz):
         v = liczba(txt)  # dolna granica przedziału (bezpieczniej)
         if v and 1.5 < v < 4.7:
             zapisz({'t': 'maxheight', 'v': v, 'p': [round(float(r[6]), 6), round(float(r[5]), 6)], 'z': 'gb/tfl'}); n += 1
+    for u, pole, rodz in ZBIORY_GB:
+        try:
+            k = geojson_fr(u, pole, rodz, zapisz, 'gb/' + u.split('/')[6][:12])
+            print(f'  GB {u.split("/")[6][:12]}: {k}', flush=True)
+        except Exception as e:
+            print('  GB błąd', u[:80], e, flush=True)
     print('  TfL kategorie:', kat, flush=True)
     print(f'  GB Londyn: {n}', flush=True)
 
@@ -401,18 +425,37 @@ def kraj_be(zapisz):
             cechy.append((fid, upd, war, geo))
         return czas, cechy
 
-    with ThreadPoolExecutor(16) as ex:
-        wyniki = [w for w in ex.map(pobierz_paczke, adresy) if w]
-    print(f'  BE pobrane: {len(wyniki)}', flush=True)
-    stan = {}
-    for czas, cechy in sorted(wyniki, key=lambda w: w[0]):
-        for fid, upd, war, geo in cechy:
-            if not fid:
-                continue
-            if upd == 'Remove':
-                stan.pop(fid, None)
-            else:
-                stan[fid] = (war, geo)
+    # stan zapamiętany między przebiegami: paczki są w kolejności czasu, przetwarzamy tylko nowe (limit czasu na przebieg)
+    import os
+    plik = 'zakazy/be_stan.json.gz'
+    stan, zrobione = {}, 0
+    if os.path.exists(plik):
+        with gzip.open(plik, 'rt', encoding='utf-8') as f:
+            d = json.load(f); stan = {k: tuple(v) for k, v in d['stan'].items()}; zrobione = d['zrobione']
+    if zrobione > len(adresy):
+        stan, zrobione = {}, 0
+    start = time.time()
+    with ThreadPoolExecutor(12) as ex:
+        while zrobione < len(adresy) and time.time() - start < 45 * 60:
+            porcja = adresy[zrobione:zrobione + 300]
+            wyniki = list(ex.map(pobierz_paczke, porcja))
+            if any(w is None for w in wyniki):
+                bad = next(i for i, w in enumerate(wyniki) if w is None)
+                wyniki = wyniki[:bad]
+            for czas, cechy in wyniki:
+                for fid, upd, war, geo in cechy:
+                    if not fid:
+                        continue
+                    if upd == 'Remove':
+                        stan.pop(fid, None)
+                    else:
+                        stan[fid] = (war, geo)
+            zrobione += len(wyniki)
+            print(f'  BE przetworzone {zrobione}/{len(adresy)}', flush=True)
+            if len(wyniki) < len(porcja):
+                break
+    with gzip.open(plik, 'wt', encoding='utf-8') as f:
+        json.dump({'zrobione': zrobione, 'stan': stan}, f, separators=(',', ':'))
     MAPA = (('height', 'maxheight'), ('width', 'maxwidth'), ('length', 'maxlength'), ('axle', 'maxaxleload'), ('weight', 'maxweight'), ('mass', 'maxweight'))
     n = 0
     for fid, (war, geo) in stan.items():

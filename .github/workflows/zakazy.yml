@@ -12,7 +12,7 @@ concurrency: { group: zakazy, cancel-in-progress: false }
 jobs:
   pobierz:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - name: Pobierz dane państw
@@ -35,7 +35,7 @@ jobs:
         run: |
           ls -la zakazy/
           git config user.email bot@mobilki && git config user.name "Mobilki bot"
-          git add zakazy/*.jsonl.gz
+          git add zakazy/*.jsonl.gz zakazy/*.json.gz 2>/dev/null || git add zakazy/*.jsonl.gz
           git diff --cached --quiet && exit 0
           git commit -qm "Zakazy od państw $(date -u +%F)"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 10; done
