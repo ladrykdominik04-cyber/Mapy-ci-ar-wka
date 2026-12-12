@@ -307,7 +307,7 @@ function wskazowkiTT(tr) {
   const map = new Array(all.length), pts = [];
   for (let i = 0; i < all.length; i++) {
     const o = pts[pts.length - 1], q = all[i];
-    if (!o || wazne.has(i) || i === all.length - 1 || Math.abs(o[0] - q[0]) + Math.abs(o[1] - q[1]) > 0.00005) pts.push(q);
+    if (!o || wazne.has(i) || i === all.length - 1 || Math.abs(o[0] - q[0]) + Math.abs(o[1] - q[1]) > 0.00015) pts.push(q);
     map[i] = pts.length - 1;
   }
   const ix = i => map[Math.max(0, Math.min(all.length - 1, i | 0))];
