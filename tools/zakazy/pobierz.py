@@ -537,7 +537,7 @@ def kraj_es(zapisz):
     print(f'  ES ograniczeń: {n}', flush=True)
 
 
-KRAJE = {'no': kraj_no, 'nl': kraj_nl, 'lu': kraj_lu, 'fi': kraj_fi, 'fr': kraj_fr, 'gb': kraj_gb, 'be': kraj_be, 'es': kraj_es}
+KRAJE = {'no': kraj_no, 'nl': kraj_nl, 'lu': kraj_lu, 'fi': kraj_fi, 'fr': kraj_fr, 'gb': kraj_gb, 'be': kraj_be}
 
 if __name__ == '__main__':
     import os
