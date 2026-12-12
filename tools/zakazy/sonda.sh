@@ -1,2 +1,0 @@
-#!/bin/bash
-for d in warwickshire-bridge-height-restrictions highland-council-bridges-with-height-restrictions location-of-bridges-with-a-height-restriction cambridgeshire-hgv-environmental-weight-limits weight-restrictions4 weight-restriction-zone1 restriction1 traffic-restrictions bridges-tunnels-road-barriers-height-restrictions1; do echo "=== $d"; curl -sL "https://data.gov.uk/api/3/action/package_show?id=$d" | jq -r '.result|"\(.organization.title) | \(.license_id)", (.resources[]|"  \(.format) \(.url)")' | head -6; done

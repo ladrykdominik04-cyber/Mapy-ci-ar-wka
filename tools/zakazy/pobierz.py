@@ -436,7 +436,7 @@ def kraj_be(zapisz):
         stan, zrobione = {}, 0
     start = time.time()
     with ThreadPoolExecutor(12) as ex:
-        while zrobione < len(adresy) and time.time() - start < 45 * 60:
+        while zrobione < len(adresy) and time.time() - start < 70 * 60:
             porcja = adresy[zrobione:zrobione + 300]
             wyniki = list(ex.map(pobierz_paczke, porcja))
             if any(w is None for w in wyniki):
@@ -446,7 +446,8 @@ def kraj_be(zapisz):
                 for fid, upd, war, geo in cechy:
                     if not fid:
                         continue
-                    if upd == 'Remove':
+                    # trzymamy tylko cechy z ograniczeniami dla ciężarówek (stan musi być mały)
+                    if upd == 'Remove' or not any(k.lower().startswith('maximum') and 'speed' not in k.lower() for k in war):
                         stan.pop(fid, None)
                     else:
                         stan[fid] = (war, geo)
