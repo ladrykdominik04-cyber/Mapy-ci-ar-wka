@@ -1,6 +1,20 @@
 #!/bin/bash
-for d in bridges tunnels tnits overhead_traffic_signs; do echo "=== CY $d"; curl -sL -m 60 "https://www.traffic4cyprus.org.cy/api/3/action/package_show?id=$d" | jq -c '.result|{license_id, res:[.resources[]|{name,format,url}]}' | head -c 1500; echo; done
-U=$(curl -sL "https://www.traffic4cyprus.org.cy/api/3/action/package_show?id=bridges" | jq -r '[.result.resources[]|select(.format|test("json|JSON|csv|CSV"))][0].url'); echo "CY bridges url $U"; curl -sL -m 60 "$U" | head -c 1500; echo
-echo "=== BE"; curl -sL "https://www.transportdata.be/api/3/action/package_show?id=tn-its" | jq -c '.result.resources[]|{name,url,format}'
-echo "=== GB"; curl -s "https://s3-eu-west-1.amazonaws.com/roads.data.tfl.gov.uk/?list-type=2&delimiter=/&prefix=" | grep -oE '<Prefix>[^<]*</Prefix>|<Key>[^<]*</Key>' | head -40
-curl -s "https://s3-eu-west-1.amazonaws.com/roads.data.tfl.gov.uk/?list-type=2&prefix=Bridges" | grep -oE '<Key>[^<]*</Key>' | head
+an(){ python3 - "$1" <<'P'
+import sys,collections,xml.etree.ElementTree as ET,re
+d=open(sys.argv[1],'rb').read(); print('bytes',len(d))
+try: x=ET.fromstring(d)
+except Exception as e: print('nie XML',e, d[:500]); sys.exit()
+c=collections.Counter(e.tag.split('}')[-1] for e in x.iter()); print(c.most_common(60))
+vals=collections.Counter()
+for e in x.iter():
+    t=e.tag.split('}')[-1]
+    if t in ('type','roadFeatureType','propertyType','featureType','name') and e.text: vals[e.text.strip()[:60]]+=1
+    for k,v in e.attrib.items():
+        if 'href' in k and 'codelist' in v.lower(): vals[v.split('/')[-1][:60]]+=1
+print(vals.most_common(60))
+s=re.sub(r'\s+',' ',d.decode('utf-8','replace')); i=max(0,s.find('eight')-1500); print(s[i:i+3500])
+P
+}
+curl -sL -m 120 https://opendata.apps.mow.vlaanderen.be/tn-its/rest/dataset -o be.xml; echo "=== BE"; an be.xml
+curl -sL -m 120 "https://fixcyprus.cy/gnosis/tnits/queryDataSets/" -o cy.xml; echo "=== CY tnits"; an cy.xml
+curl -sL -m 120 "https://fixcyprus.cy/gnosis/open/api/nap/datasets/bridges/" -o cyb.xml; echo "=== CY bridges"; an cyb.xml
