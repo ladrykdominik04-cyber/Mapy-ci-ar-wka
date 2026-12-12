@@ -393,9 +393,18 @@ def kraj_be(zapisz):
 
     def pobierz_paczke(u):
         try:
-            x = ET.fromstring(get(u, tries=4))
+            return tnits_cechy(get(u, tries=4))
         except Exception as e:
             return None
+    return kraj_be_dalej(zapisz, adresy, pobierz_paczke)
+
+
+def tnits_cechy(dane):
+    import xml.etree.ElementTree as ET
+    tg = lambda e: e.tag.split('}')[-1]
+    XL = '{http://www.w3.org/1999/xlink}href'
+    if True:
+        x = ET.fromstring(dane)
         czas = next((e.text for e in x.iter() if tg(e) == 'datasetCreationTime'), '')
         cechy = []
         for rf in x.iter():
@@ -419,11 +428,17 @@ def kraj_be(zapisz):
                         pts = [[float(a) for a in q.split(',')[:2]] for q in txt.split()]
                     else:
                         c = [float(a) for a in txt.split()]; pts = [[c[i], c[i + 1]] for i in range(0, len(c) - 1, 2)]
-                    if pts and abs(pts[0][0]) > 40:  # lat lon -> lon lat
+                    if tg(e) in ('pos', 'posList'):  # GML 4326: kolejność lat lon
                         pts = [[b, a] for a, b in pts]
                     geo = pts; break
             cechy.append((fid, upd, war, geo))
         return czas, cechy
+
+
+def kraj_be_dalej(zapisz, adresy, pobierz_paczke):
+    import collections
+    from concurrent.futures import ThreadPoolExecutor
+    typy = collections.Counter()
 
     # stan zapamiętany między przebiegami: paczki są w kolejności czasu, przetwarzamy tylko nowe (limit czasu na przebieg)
     import os
@@ -457,6 +472,12 @@ def kraj_be(zapisz):
                 break
     with gzip.open(plik, 'wt', encoding='utf-8') as f:
         json.dump({'zrobione': zrobione, 'stan': stan}, f, separators=(',', ':'))
+    n = tnits_zapisz(stan, zapisz, 'be', typy)
+    print('  BE typy właściwości:', typy.most_common(40), flush=True)
+    print(f'  BE: aktywnych cech {len(stan)}, ograniczeń {n}', flush=True)
+
+
+def tnits_zapisz(stan, zapisz, kod, typy):
     MAPA = (('height', 'maxheight'), ('width', 'maxwidth'), ('length', 'maxlength'), ('axle', 'maxaxleload'), ('weight', 'maxweight'), ('mass', 'maxweight'))
     n = 0
     for fid, (war, geo) in stan.items():
@@ -476,7 +497,7 @@ def kraj_be(zapisz):
                 w /= 1000.0
             if jedn.lower() in ('cm',) or (tag in ('maxheight', 'maxwidth', 'maxlength') and w > 30):
                 w /= 100.0
-            r = {'t': tag, 'v': round(w, 2), 'z': 'be/' + fid[:40]}
+            r = {'t': tag, 'v': round(w, 2), 'z': kod + '/' + fid[:40]}
             if len(geo) >= 2:
                 r['g'] = uprosc(geo)
             else:
@@ -486,11 +507,38 @@ def kraj_be(zapisz):
                     try: r['b'] = float(b_)
                     except ValueError: pass
             zapisz(r); n += 1
-    print('  BE typy właściwości:', typy.most_common(40), flush=True)
-    print(f'  BE: aktywnych cech {len(stan)}, ograniczeń {n}', flush=True)
+    return n
 
 
-KRAJE = {'no': kraj_no, 'nl': kraj_nl, 'lu': kraj_lu, 'fi': kraj_fi, 'fr': kraj_fr, 'gb': kraj_gb, 'be': kraj_be}
+# ---------- Hiszpania: NAP DGT — znaki pionowe zarządców dróg w TN-ITS ----------
+def kraj_es(zapisz):
+    import collections
+    H = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) SkrzydlataNavi'}
+    adresy = set()
+    for q in ('TN-ITS', 'senalizacion vertical', 'tnits'):
+        html = get('https://nap.dgt.es/en/dataset?q=' + urllib.parse.quote(q), H).decode('utf-8', 'replace')
+        for d in set(re.findall(r'/en/dataset/[a-z0-9_-]+', html)):
+            try:
+                strona = get('https://nap.dgt.es' + d, H).decode('utf-8', 'replace')
+            except Exception:
+                continue
+            for u in re.findall(r'https://nap\.dgt\.es/tnits/[^"<\s]+\.xml', strona):
+                if 'elocidad' not in u:
+                    adresy.add(u)
+    print('  ES pliki:', sorted(adresy), flush=True)
+    typy = collections.Counter(); n = 0
+    for u in sorted(adresy):
+        try:
+            _, cechy = tnits_cechy(get(u, H))
+        except Exception as e:
+            print('  ES błąd', u, e, flush=True); continue
+        stan = {fid or str(i): (war, geo) for i, (fid, upd, war, geo) in enumerate(cechy) if upd != 'Remove'}
+        n += tnits_zapisz(stan, zapisz, 'es', typy)
+    print('  ES typy:', typy.most_common(30), flush=True)
+    print(f'  ES ograniczeń: {n}', flush=True)
+
+
+KRAJE = {'no': kraj_no, 'nl': kraj_nl, 'lu': kraj_lu, 'fi': kraj_fi, 'fr': kraj_fr, 'gb': kraj_gb, 'be': kraj_be, 'es': kraj_es}
 
 if __name__ == '__main__':
     import os
