@@ -109,9 +109,8 @@ def kraj_no(zapisz):
         tagi = []
         if m:
             osie, masa = int(m.group(1)), int(m.group(2))
-            if osie < 10:
-                tagi.append(('maxaxleload', float(osie)))
-            if masa < 50:
+            # nacisk osi z klasy pomijamy (na drogach BkT8 jeżdżą zestawy 40 t, oś napędowa ma inne limity) — bierzemy masę całkowitą
+            if masa < 40:
                 tagi.append(('maxweight', float(masa)))
         try:
             dl = float(str(eg.get('Maks vogntoglengde') or '').replace(',', '.'))

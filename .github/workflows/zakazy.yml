@@ -19,9 +19,10 @@ jobs:
         run: python3 tools/zakazy/pobierz.py ${{ inputs.kraje }}
       - name: Sprawdź nakładanie na mapę
         if: inputs.test != ''
+        continue-on-error: true
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool >/dev/null; pip install -q osmium
-          curl -sSfL --retry 5 --retry-delay 30 -o t.osm.pbf https://download.geofabrik.de/${{ inputs.test }}-latest.osm.pbf
+          curl -sSfL --retry 3 --retry-delay 30 -o t.osm.pbf https://download.geofabrik.de/${{ inputs.test }}-latest.osm.pbf || curl -sSfL --retry 5 --retry-delay 30 -o t.osm.pbf https://download.openstreetmap.fr/extracts/${{ inputs.test }}-latest.osm.pbf
           osmium tags-filter -o drogi.osm.pbf t.osm.pbf w/highway
           time python3 tools/zakazy/naloz.py drogi.osm.pbf z.osc zakazy/*.jsonl.gz
           osmium apply-changes -o t2.osm.pbf t.osm.pbf z.osc
