@@ -356,7 +356,97 @@ def kraj_gb(zapisz):
     print(f'  GB Londyn: {n}', flush=True)
 
 
-KRAJE = {'no': kraj_no, 'nl': kraj_nl, 'lu': kraj_lu, 'fi': kraj_fi, 'fr': kraj_fr, 'gb': kraj_gb}
+# ---------- Belgia (Flandria): TN-ITS Agentschap Wegen en Verkeer, CC BY — paczki zmian składane w stan bieżący ----------
+def kraj_be(zapisz):
+    import xml.etree.ElementTree as ET, collections
+    from concurrent.futures import ThreadPoolExecutor
+    lista = get('https://opendata.apps.mow.vlaanderen.be/tn-its/rest/dataset').decode('utf-8', 'replace')
+    adresy = re.findall(r'href="(https://[^"]+/rest/dataset/[0-9a-f-]{36})"', lista)
+    print(f'  BE paczek: {len(adresy)}', flush=True)
+    tg = lambda e: e.tag.split('}')[-1]
+    XL = '{http://www.w3.org/1999/xlink}href'
+    typy = collections.Counter()
+
+    def pobierz_paczke(u):
+        try:
+            x = ET.fromstring(get(u, tries=4))
+        except Exception as e:
+            return None
+        czas = next((e.text for e in x.iter() if tg(e) == 'datasetCreationTime'), '')
+        cechy = []
+        for rf in x.iter():
+            if tg(rf) != 'RoadFeature':
+                continue
+            fid = next((e.text for e in rf.iter() if tg(e) == 'id' and e.text and len(list(e)) == 0), None)
+            upd = next((e.text for e in rf.iter() if tg(e) == 'type' and e.text in ('Add', 'Modify', 'Remove')), 'Add')
+            war = {}
+            for gp in rf.iter():
+                if tg(gp) != 'GenericRoadFeatureProperty':
+                    continue
+                t = next((e.get(XL, '') for e in gp if tg(e) == 'type'), '').split('#')[-1]
+                v = next((e.text for e in gp if tg(e) == 'value'), None)
+                jedn = next((e.get(XL, '') for e in gp if tg(e) == 'valueReference'), '').split('#')[-1]
+                war[t] = (v, jedn)
+            geo = None
+            for e in rf.iter():
+                if tg(e) in ('coordinates', 'pos', 'posList') and e.text and e.text.strip():
+                    txt = e.text.strip()
+                    if ',' in txt:
+                        pts = [[float(a) for a in q.split(',')[:2]] for q in txt.split()]
+                    else:
+                        c = [float(a) for a in txt.split()]; pts = [[c[i], c[i + 1]] for i in range(0, len(c) - 1, 2)]
+                    if pts and abs(pts[0][0]) > 40:  # lat lon -> lon lat
+                        pts = [[b, a] for a, b in pts]
+                    geo = pts; break
+            cechy.append((fid, upd, war, geo))
+        return czas, cechy
+
+    with ThreadPoolExecutor(16) as ex:
+        wyniki = [w for w in ex.map(pobierz_paczke, adresy) if w]
+    print(f'  BE pobrane: {len(wyniki)}', flush=True)
+    stan = {}
+    for czas, cechy in sorted(wyniki, key=lambda w: w[0]):
+        for fid, upd, war, geo in cechy:
+            if not fid:
+                continue
+            if upd == 'Remove':
+                stan.pop(fid, None)
+            else:
+                stan[fid] = (war, geo)
+    MAPA = (('height', 'maxheight'), ('width', 'maxwidth'), ('length', 'maxlength'), ('axle', 'maxaxleload'), ('weight', 'maxweight'), ('mass', 'maxweight'))
+    n = 0
+    for fid, (war, geo) in stan.items():
+        for k in war:
+            typy[k] += 1
+        if not geo:
+            continue
+        for k, (v, jedn) in war.items():
+            kl = k.lower()
+            if 'speed' in kl or 'bearing' in kl:
+                continue
+            tag = next((t for s_, t in MAPA if s_ in kl), None)
+            w = liczba(v) if (tag and v) else None
+            if not w:
+                continue
+            if jedn.lower() in ('kg', 'kilogram') or (tag in ('maxweight', 'maxaxleload') and w > 100):
+                w /= 1000.0
+            if jedn.lower() in ('cm',) or (tag in ('maxheight', 'maxwidth', 'maxlength') and w > 30):
+                w /= 100.0
+            r = {'t': tag, 'v': round(w, 2), 'z': 'be/' + fid[:40]}
+            if len(geo) >= 2:
+                r['g'] = uprosc(geo)
+            else:
+                r['p'] = [round(geo[0][0], 6), round(geo[0][1], 6)]
+                b_ = war.get('roadSignBearing', (None, ''))[0]
+                if b_:
+                    try: r['b'] = float(b_)
+                    except ValueError: pass
+            zapisz(r); n += 1
+    print('  BE typy właściwości:', typy.most_common(40), flush=True)
+    print(f'  BE: aktywnych cech {len(stan)}, ograniczeń {n}', flush=True)
+
+
+KRAJE = {'no': kraj_no, 'nl': kraj_nl, 'lu': kraj_lu, 'fi': kraj_fi, 'fr': kraj_fr, 'gb': kraj_gb, 'be': kraj_be}
 
 if __name__ == '__main__':
     import os
