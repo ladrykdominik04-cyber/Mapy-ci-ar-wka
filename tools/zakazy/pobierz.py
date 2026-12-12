@@ -114,7 +114,7 @@ def kraj_no(zapisz):
                 tagi.append(('maxweight', float(masa)))
         try:
             dl = float(str(eg.get('Maks vogntoglengde') or '').replace(',', '.'))
-            if 5 < dl < 19.5:
+            if 5 < dl < 15:  # 12,4 m itp.; klasa 15 m nie dotyczy naczep 16,5 m w tym samym sensie — pomijamy
                 tagi.append(('maxlength', dl))
         except ValueError:
             pass
