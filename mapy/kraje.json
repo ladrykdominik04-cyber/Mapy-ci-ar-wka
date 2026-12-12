@@ -770,7 +770,7 @@
  {
   "kod": "lu",
   "nazwa": "Luksemburg",
-  "v": "2026-12-11",
+  "v": "2026-12-12",
   "core": [
    5.733,
    49.4455,
@@ -785,18 +785,18 @@
   ],
   "mapa": {
    "plik": "lu-mapa",
-   "url": "lu-mapa-2026-12-11.mobk.xz",
-   "dl": 33734316
+   "url": "lu-mapa-2026-12-12.mobk.xz",
+   "dl": 33748448
   },
   "trasy": {
    "plik": "lu-trasy",
-   "url": "lu-trasy-2026-12-11.tar.xz",
-   "dl": 26283336
+   "url": "lu-trasy-2026-12-12.tar.xz",
+   "dl": 26275192
   },
   "poi": {
    "plik": "lu-poi",
-   "url": "lu-poi-2026-12-11.tar.xz",
-   "dl": 5010836
+   "url": "lu-poi-2026-12-12.tar.xz",
+   "dl": 5010616
   }
  },
  {
