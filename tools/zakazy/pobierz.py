@@ -345,8 +345,7 @@ def stopy(x):
 
 
 HUB = 'https://hub.arcgis.com/api/v3/datasets/{}/downloads/data?format=geojson&spatialRefId=4326'
-ZBIORY_GB = [(HUB.format('b33b145fd16c40c9a97bb2c49307ff14_0'), 'auto', 'maxheight'),   # Highland
-             (HUB.format('b4daceceb3504cfa8858b289ff29aea0_6'), 'auto', 'maxheight')]   # Perth and Kinross
+ZBIORY_GB = [(HUB.format('b4daceceb3504cfa8858b289ff29aea0_6'), 'auto', 'maxheight')]   # Perth and Kinross
 
 
 def kraj_fr(zapisz):
