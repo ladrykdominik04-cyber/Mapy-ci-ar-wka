@@ -47,6 +47,14 @@ jobs:
           python3 $GITHUB_WORKSPACE/tools/bufor.py kraj.poly bufor.poly 0.3
           osmium merge -o razem.osm.pbf *.osm.pbf && rm -f $(ls *.osm.pbf | grep -v razem)
           osmium extract -p bufor.poly -s smart -o wycinek.osm.pbf razem.osm.pbf && rm razem.osm.pbf
+          # oficjalne ograniczenia od państw (zakazy/*.jsonl.gz): dopisujemy maxheight/maxweight/... do dróg przed liczeniem tras i punktów
+          if ls $GITHUB_WORKSPACE/zakazy/*.jsonl.gz >/dev/null 2>&1; then
+            BB=$(python3 -c "import re;c=[tuple(map(float,l.split()[:2])) for l in open('bufor.poly') if re.match(r'^\s+-?[0-9]',l)];print('%f,%f,%f,%f'%(min(x for x,y in c),min(y for x,y in c),max(x for x,y in c),max(y for x,y in c)))")
+            osmium tags-filter -o drogi.osm.pbf wycinek.osm.pbf w/highway
+            python3 $GITHUB_WORKSPACE/tools/zakazy/naloz.py drogi.osm.pbf zakazy.osc $BB $GITHUB_WORKSPACE/zakazy/*.jsonl.gz || { echo "zakazy: błąd, pomijam"; : > zakazy.osc; }; rm -f drogi.osm.pbf
+            if grep -q '<way' zakazy.osc 2>/dev/null; then { osmium apply-changes -o w2.osm.pbf wycinek.osm.pbf zakazy.osc && mv w2.osm.pbf wycinek.osm.pbf; } || echo "zakazy: nie nałożone"; fi
+            rm -f zakazy.osc
+          fi
           osmium tags-filter -o lez.osm.pbf wycinek.osm.pbf nwr/boundary=low_emission_zone
           python3 $GITHUB_WORKSPACE/tools/poi.py wycinek.osm.pbf poi lez.osm.pbf && rm -f lez.osm.pbf
           tar --format=ustar -cf ${{ inputs.kod }}-poi.tar -C poi . && rm -rf poi && xz -9 -T0 ${{ inputs.kod }}-poi.tar && ls -la ${{ inputs.kod }}-poi.tar.xz
