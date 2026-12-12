@@ -64,6 +64,7 @@ jobs:
           # świeży adres workers.dev potrzebuje kilku minut na certyfikat
           for i in $(seq 1 30); do curl -sf "$U/stan" && break; echo "czekam na adres ($i)"; sleep 20; done; echo
           curl -s "$U/trasa?p=52.4064,16.9252:52.52,13.405&d=test" | jq '{len, time, korki, ms, punktow: (.pts|length), blad}'
+          curl -s "$U/trasa?p=56.80,24.25:58.385,24.497&g=1&hz=1&d=test" | jq -c '{len, punktow: (.pts|length), manewrow: (.man|length), autostrady: (.mw|length), pierwsze: (.man[0:6]), blad}'
           curl -s "$U/szukaj?q=Orlen%20Kaunas&d=test" | jq -c '{ms, pierwszy: .wyniki[0].name, blad}'
           curl -s -X POST -H 'Content-Type: text/plain' --data '{"pts":[[16.9252,52.4064],[15.5,52.35],[14.55,52.35],[13.405,52.52]]}' "$U/korki?d=test" | jq -c '{ref, alt: (.alt|if . then {len,time} else null end), ms, blad}'
       - name: Zapisz adres dla aplikacji

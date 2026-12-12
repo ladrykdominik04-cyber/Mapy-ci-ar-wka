@@ -293,7 +293,28 @@ export async function trasaTomTom(u, env) {
   catch (e) { return blad(502, String(e.message || e)); }
   const tr = j.routes && j.routes[0];
   if (!tr) return blad(502, 'brak trasy');
-  return new Response(JSON.stringify({ len: tr.summary.lengthInMeters, time: tr.summary.travelTimeInSeconds, korki: tr.summary.trafficDelayInSeconds || 0, ms: Date.now() - t0, pts: punktyTT(tr) }), { headers: nag });
+  const w = u.searchParams.get('g') === '1' ? wskazowkiTT(tr) : { pts: punktyTT(tr) };
+  return new Response(JSON.stringify({ len: tr.summary.lengthInMeters, time: tr.summary.travelTimeInSeconds, korki: tr.summary.trafficDelayInSeconds || 0, ms: Date.now() - t0, ...w }), { headers: nag });
+}
+
+// Pełna trasa TomToma do prowadzenia: punkty + manewry (indeksy w pts) + odcinki autostrad
+function wskazowkiTT(tr) {
+  const all = [];
+  for (const leg of tr.legs || []) for (const pt of leg.points || []) all.push([+pt.longitude.toFixed(6), +pt.latitude.toFixed(6)]);
+  const ins = (tr.guidance && tr.guidance.instructions) || [];
+  const wazne = new Set(ins.map(x => x.pointIndex));
+  for (const sc of tr.sections || []) { wazne.add(sc.startPointIndex); wazne.add(sc.endPointIndex); }
+  const map = new Array(all.length), pts = [];
+  for (let i = 0; i < all.length; i++) {
+    const o = pts[pts.length - 1], q = all[i];
+    if (!o || wazne.has(i) || i === all.length - 1 || Math.abs(o[0] - q[0]) + Math.abs(o[1] - q[1]) > 0.00005) pts.push(q);
+    map[i] = pts.length - 1;
+  }
+  const ix = i => map[Math.max(0, Math.min(all.length - 1, i | 0))];
+  const man = ins.map(x => ({ m: x.maneuver, i: ix(x.pointIndex), o: x.routeOffsetInMeters, s: x.travelTimeInSeconds, st: x.street || '', rn: x.roadNumbers || [],
+    sp: x.signpostText || '', ex: x.exitNumber || '', rx: x.roundaboutExitNumber || 0, jt: x.junctionType || '', a: x.turnAngleInDecimalDegrees }));
+  const mw = (tr.sections || []).filter(sc => sc.sectionType === 'MOTORWAY').map(sc => [ix(sc.startPointIndex), ix(sc.endPointIndex)]);
+  return { pts, man, mw };
 }
 
 function punktyTT(tr) {
@@ -314,6 +335,7 @@ function parametryAuta(u, env) {
     vehicleHeight: String(q('h', 4)), vehicleMaxSpeed: String(Math.round(q('v', 90))), key: env.TOMTOM_KEY,
   });
   if (u.searchParams.get('hz') === '1') par.set('vehicleLoadType', 'otherHazmatGeneral');
+  if (u.searchParams.get('g') === '1') { par.set('instructionsType', 'coded'); par.set('sectionType', 'motorway'); }
   const hd = parseFloat(u.searchParams.get('hd')); if (isFinite(hd)) par.set('vehicleHeading', String(Math.round((hd % 360 + 360) % 360)));  // kierunek jazdy na starcie
   const tun = (u.searchParams.get('tun') || '').toUpperCase();
   if (/^[BCDE]$/.test(tun)) par.set('vehicleAdrTunnelRestrictionCode', tun);
