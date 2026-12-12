@@ -62,8 +62,6 @@ def wczytaj(pliki, bbox):
                 # ograniczenia równe ogólnym limitom (4 m, 2,55 m, 44 t, 11,5 t, 18,75 m) nic nie zmieniają — pomijamy
                 if r['t'] == 'hazmat':
                     feats.append(r); continue
-                if r['v'] >= {'maxheight': 4.0, 'maxwidth': 2.55, 'maxweight': 44, 'maxaxleload': 11.5, 'maxlength': 18.75}.get(r['t'], 1e9):
-                    continue
                 feats.append(r)
     return feats
 

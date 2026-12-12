@@ -1,0 +1,8 @@
+name: Zakazy - sonda źródeł
+on: { workflow_dispatch: {} }
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/zakazy/sonda.sh
