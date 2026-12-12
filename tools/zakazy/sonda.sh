@@ -1,7 +1,7 @@
 #!/bin/bash
-B=https://mirrors.nic.funet.fi/index/geodata/vayla/digiroad/2025/Digiroad_K/
+B=https://mirrors.nic.funet.fi/index/geodata/vayla/digiroad/2025/Digiroad_K/gpkg/
 curl -sL $B | grep -oE 'href="[^"?/][^"]*"' | head -40
-F=$(curl -sL $B | grep -oE 'href="[^"]*\.(zip|gpkg)"' | grep -iE 'koko|suomi|gpkg' | head -1 | sed 's/href="//;s/"//'); echo "plik: $F"
+F=$(curl -sL $B | grep -oE 'href="[^"]*\.(zip|gpkg)"' | head -1 | sed 's/href="//;s/"//'); echo "plik: $F"
 [ -n "$F" ] || exit 0
 curl -sL -o d.zip "$B$F"; ls -la d.zip; unzip -l d.zip | head -40
 unzip -o -q d.zip; G=$(find . -name '*.gpkg' | head -1); echo "gpkg: $G"
