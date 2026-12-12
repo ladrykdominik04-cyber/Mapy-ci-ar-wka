@@ -1,0 +1,13 @@
+name: Test TomTom (diagnostyka)
+on: { workflow_dispatch: {} }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U=https://husaria-zamkniecia.husaria-navi.workers.dev
+          for hz in 0 1; do
+            curl -s -w '\nczas_http=%{time_total}\n' "$U/trasa?p=56.80,24.25:58.385,24.497&t=40&h=4&s=2.55&l=16.5&ax=11.5&n=5&v=90&hz=$hz&tun=E&d=diag$hz" > r.txt
+            tail -1 r.txt
+            head -1 r.txt | jq -c "{hz: $hz, len, time, ms, blad, przez_centrum_rygi: ([.pts[]? | select(.[1]>56.93 and .[1]<56.98 and .[0]>24.08 and .[0]<24.16)] | length), przez_adazi_wschod: ([.pts[]? | select(.[0]>24.3 and .[1]>57.0 and .[1]<57.15)] | length)}"
+          done
