@@ -578,7 +578,7 @@
  {
   "kod": "nl",
   "nazwa": "Holandia",
-  "v": "2026-12-11",
+  "v": "2026-12-13",
   "core": [
    2.9361,
    50.7475,
@@ -593,18 +593,18 @@
   ],
   "mapa": {
    "plik": "nl-mapa",
-   "url": "nl-mapa-2026-12-11.mobk.xz",
-   "dl": 432664440
+   "url": "nl-mapa-2026-12-13.mobk.xz",
+   "dl": 432720568
   },
   "trasy": {
    "plik": "nl-trasy",
-   "url": "nl-trasy-2026-12-11.tar.xz",
-   "dl": 207457984
+   "url": "nl-trasy-2026-12-13.tar.xz",
+   "dl": 207582244
   },
   "poi": {
    "plik": "nl-poi",
-   "url": "nl-poi-2026-12-11.tar.xz",
-   "dl": 108517704
+   "url": "nl-poi-2026-12-13.tar.xz",
+   "dl": 108871860
   }
  },
  {
@@ -994,7 +994,7 @@
  {
   "kod": "no",
   "nazwa": "Norwegia",
-  "v": "2026-12-11",
+  "v": "2026-12-13",
   "core": [
    -11.368,
    57.5532,
@@ -1009,18 +1009,18 @@
   ],
   "mapa": {
    "plik": "no-mapa",
-   "url": "no-mapa-2026-12-11.mobk.xz",
-   "dl": 1271990692
+   "url": "no-mapa-2026-12-13.mobk.xz",
+   "dl": 1272200532
   },
   "trasy": {
    "plik": "no-trasy",
-   "url": "no-trasy-2026-12-11.tar.xz",
-   "dl": 160402304
+   "url": "no-trasy-2026-12-13.tar.xz",
+   "dl": 161648808
   },
   "poi": {
    "plik": "no-poi",
-   "url": "no-poi-2026-12-11.tar.xz",
-   "dl": 25447904
+   "url": "no-poi-2026-12-13.tar.xz",
+   "dl": 31507872
   }
  },
  {
