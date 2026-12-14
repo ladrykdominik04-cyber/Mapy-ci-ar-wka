@@ -424,7 +424,7 @@ export async function szukajTomTom(u, env, ctx) {
     const r = await fetch('https://api.tomtom.com/search/2/geocode/' + encodeURIComponent(q) + '.json?' + par);
     if (r.ok) j = await r.json();
   } catch (e) {}
-  const top = j && j.results && j.results[0], pewny = top && (top.matchConfidence ? top.matchConfidence.score >= 0.85 : (top.score || 0) >= 8);
+  const top = j && j.results && j.results[0], pewnosc = top ? (top.matchConfidence ? top.matchConfidence.score : null) : 0, pewny = top && (pewnosc == null ? (top.score || 0) >= 8 : pewnosc >= 0.7);
   // 2) Wyszukiwanie miejsc (stacje, firmy, parkingi) — gdy adres nie pasuje pewnie
   if (!pewny) {
     zrodlo = 'szukaj';
@@ -437,7 +437,7 @@ export async function szukajTomTom(u, env, ctx) {
     const sub = [poi.name ? [a.streetName, a.streetNumber].filter(Boolean).join(' ') : '', a.postalCode, a.municipality, a.country].filter(Boolean).join(', ');
     return { name: nazwa, sub, lat: x.position && x.position.lat, lon: x.position && x.position.lon, typ: x.type };
   }).filter(x => isFinite(x.lat) && isFinite(x.lon));
-  return new Response(JSON.stringify({ wyniki, zrodlo, ms: Date.now() - t0 }), { headers: nag });
+  return new Response(JSON.stringify({ wyniki, zrodlo, pewnosc, ms: Date.now() - t0 }), { headers: nag });
 }
 
 
