@@ -315,8 +315,12 @@ function wskazowkiTT(tr) {
   const ix = i => map[Math.max(0, Math.min(all.length - 1, i | 0))];
   const man = ins.map(x => ({ m: x.maneuver, i: ix(x.pointIndex), o: x.routeOffsetInMeters, s: x.travelTimeInSeconds, st: x.street || '', rn: x.roadNumbers || [],
     sp: x.signpostText || '', ex: x.exitNumber || '', rx: x.roundaboutExitNumber || 0, jt: x.junctionType || '', a: x.turnAngleInDecimalDegrees }));
-  const mw = (tr.sections || []).filter(sc => sc.sectionType === 'MOTORWAY').map(sc => [ix(sc.startPointIndex), ix(sc.endPointIndex)]);
-  return { pts, man, mw };
+  const sek = t => (tr.sections || []).filter(sc => sc.sectionType === t);
+  const mw = sek('MOTORWAY').map(sc => [ix(sc.startPointIndex), ix(sc.endPointIndex)]);
+  const sl = sek('SPEED_LIMIT').filter(sc => sc.maxSpeedLimitInKmh > 0).map(sc => [ix(sc.startPointIndex), ix(sc.endPointIndex), sc.maxSpeedLimitInKmh]);
+  const ur = sek('URBAN').map(sc => [ix(sc.startPointIndex), ix(sc.endPointIndex)]);
+  const kr = sek('COUNTRY').map(sc => [ix(sc.startPointIndex), ix(sc.endPointIndex), sc.countryCode || '']);
+  return { pts, man, mw, sl, ur, kr };
 }
 
 function punktyTT(tr) {
@@ -337,7 +341,7 @@ function parametryAuta(u, env) {
     vehicleHeight: String(q('h', 4)), vehicleMaxSpeed: String(Math.round(q('v', 90))), key: env.TOMTOM_KEY,
   });
   if (u.searchParams.get('hz') === '1') par.set('vehicleLoadType', 'otherHazmatGeneral');
-  if (u.searchParams.get('g') === '1') { par.set('instructionsType', 'coded'); par.set('sectionType', 'motorway'); }
+  if (u.searchParams.get('g') === '1') { par.set('instructionsType', 'coded'); for (const t of ['motorway', 'speedLimit', 'urban', 'country']) par.append('sectionType', t); }
   const hd = parseFloat(u.searchParams.get('hd')); if (isFinite(hd)) par.set('vehicleHeading', String(Math.round((hd % 360 + 360) % 360)));  // kierunek jazdy na starcie
   const tun = (u.searchParams.get('tun') || '').toUpperCase();
   if (/^[BCDE]$/.test(tun)) par.set('vehicleAdrTunnelRestrictionCode', tun);
