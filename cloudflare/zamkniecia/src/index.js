@@ -19,14 +19,35 @@ export default {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
     if (u.pathname === '/prywatnosc' || u.pathname === '/privacy') return new Response(PRYWATNOSC, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'max-age=3600' } });
-    if (u.pathname === '/trasa') return trasaTomTom(u, env);
-    if (u.pathname === '/korki') return korkiTomTom(req, u, env);
-    if (u.pathname === '/szukaj') return szukajTomTom(u, env);
+    if (u.pathname === '/trasa') { ctx.waitUntil(zuzycie(env, 'trasy')); return trasaTomTom(u, env); }
+    if (u.pathname === '/korki') { ctx.waitUntil(zuzycie(env, 'trasy')); return korkiTomTom(req, u, env); }
+    if (u.pathname === '/szukaj') return szukajTomTom(u, env, ctx);
     if (u.pathname === '/pogoda') return pogoda(u, ctx);
-    if (u.pathname === '/stan') return new Response(JSON.stringify({ ok: true, tomtom: !!env.TOMTOM_KEY }), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' } });
+    if (u.pathname === '/stan') return new Response(JSON.stringify({ ok: true, tomtom: !!env.TOMTOM_KEY, zuzycie: await zuzycieStan(env) }), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' } });
     return new Response('Skrzydlata Navi: /trasa, /korki, /szukaj', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   },
 };
+
+// Zużycie TomToma w miesiącu (pule: trasy = Routing, szukaj = Search, geokod = Geocoding).
+// Liczymy w pamięci podręcznej centrum danych i co 20 zapytań dopisujemy do KV (mało zapisów, wynik przybliżony ±20 na centrum).
+const PULE = { trasy: 20000, szukaj: 2500, geokod: 20000 };
+export async function zuzycie(env, pula, ctx) {
+  try {
+    if (typeof caches === 'undefined' || !env.KV) return;
+    const mies = new Date().toISOString().slice(0, 7), c = caches.default, k = new Request('https://zuzycie.local/' + mies + '/' + pula);
+    const r = await c.match(k), ile = (r ? +(await r.text()) || 0 : 0) + 1;
+    if (ile >= 20) {
+      const zap = (async () => { const kk = 'uz:' + mies + ':' + pula; const v = +(await env.KV.get(kk)) || 0; await env.KV.put(kk, String(v + ile), { expirationTtl: 3600 * 24 * 100 }); })();
+      if (ctx) ctx.waitUntil(zap); else await zap;
+      await c.put(k, new Response('0', { headers: { 'Cache-Control': 'max-age=3000000' } }));
+    } else await c.put(k, new Response(String(ile), { headers: { 'Cache-Control': 'max-age=3000000' } }));
+  } catch (e) {}
+}
+async function zuzycieStan(env) {
+  const mies = new Date().toISOString().slice(0, 7), out = { miesiac: mies };
+  for (const p of Object.keys(PULE)) { const v = env.KV ? +(await env.KV.get('uz:' + mies + ':' + p)) || 0 : 0; out[p] = { uzyte: v, limit: PULE[p], proc: Math.round(v * 100 / PULE[p]) }; }
+  return out;
+}
 
 // Licznik dzienny na telefon w pamięci podręcznej Cloudflare (darmowa, bez limitu zapisów; liczy w obrębie jednego centrum danych, na ochronę wystarczy)
 export async function policz(kl, limit) {
@@ -383,7 +404,7 @@ export async function korkiTomTom(req, u, env) {
 
 // ---------- TomTom: wyszukiwanie adresów i firm (osobny limit dzienny na telefon) ----------
 const LIMIT_SZUKAJ = 150;
-export async function szukajTomTom(u, env) {
+export async function szukajTomTom(u, env, ctx) {
   const nag = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
   const blad = (s, m) => new Response(JSON.stringify({ blad: m }), { status: s, headers: nag });
   if (!env.TOMTOM_KEY) return blad(503, 'brak klucza');
@@ -395,16 +416,28 @@ export async function szukajTomTom(u, env) {
   const lat = parseFloat(u.searchParams.get('lat')), lon = parseFloat(u.searchParams.get('lon'));
   if (isFinite(lat) && isFinite(lon)) { par.set('lat', lat.toFixed(4)); par.set('lon', lon.toFixed(4)); }
   const t0 = Date.now();
-  let j;
-  try { const r = await fetch('https://api.tomtom.com/search/2/search/' + encodeURIComponent(q) + '.json?' + par); j = await r.json(); if (!r.ok) return blad(502, 'HTTP ' + r.status); }
-  catch (e) { return blad(502, String(e.message || e)); }
+  let j, zrodlo = 'geokod';
+  const licz = p => { const z = zuzycie(env, p, ctx); if (ctx) ctx.waitUntil(z); };
+  // 1) Geokodowanie (osobna, 8× większa darmowa pula): adresy, miasta, kody pocztowe
+  try {
+    licz('geokod');
+    const r = await fetch('https://api.tomtom.com/search/2/geocode/' + encodeURIComponent(q) + '.json?' + par);
+    if (r.ok) j = await r.json();
+  } catch (e) {}
+  const top = j && j.results && j.results[0], pewny = top && (top.matchConfidence ? top.matchConfidence.score >= 0.85 : (top.score || 0) >= 8);
+  // 2) Wyszukiwanie miejsc (stacje, firmy, parkingi) — gdy adres nie pasuje pewnie
+  if (!pewny) {
+    zrodlo = 'szukaj';
+    try { licz('szukaj'); const r = await fetch('https://api.tomtom.com/search/2/search/' + encodeURIComponent(q) + '.json?' + par); j = await r.json(); if (!r.ok) return blad(502, 'HTTP ' + r.status); }
+    catch (e) { return blad(502, String(e.message || e)); }
+  }
   const wyniki = (j.results || []).map(x => {
     const a = x.address || {}, poi = x.poi || {};
     const nazwa = poi.name || [a.streetName, a.streetNumber].filter(Boolean).join(' ') || a.municipality || a.freeformAddress || 'Punkt';
     const sub = [poi.name ? [a.streetName, a.streetNumber].filter(Boolean).join(' ') : '', a.postalCode, a.municipality, a.country].filter(Boolean).join(', ');
     return { name: nazwa, sub, lat: x.position && x.position.lat, lon: x.position && x.position.lon, typ: x.type };
   }).filter(x => isFinite(x.lat) && isFinite(x.lon));
-  return new Response(JSON.stringify({ wyniki, ms: Date.now() - t0 }), { headers: nag });
+  return new Response(JSON.stringify({ wyniki, zrodlo, ms: Date.now() - t0 }), { headers: nag });
 }
 
 
