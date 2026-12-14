@@ -119,7 +119,7 @@ jobs:
           json.dump(e, open('wpis-' + kod + '.json', 'w'), ensure_ascii=False)
           P
       - uses: actions/upload-artifact@v4
-        with: { name: 'wpis-${{ inputs.kod }}', path: '/mnt/w/wpis-${{ inputs.kod }}.json' }
+        with: { name: 'wpis-${{ inputs.kod }}', path: '/mnt/w/wpis-${{ inputs.kod }}.json', retention-days: 1 }
       - name: Lista krajów w repozytorium (pojedynczy kraj)
         if: ${{ inputs.lista }}
         run: |
