@@ -23,10 +23,15 @@ export default {
     if (u.pathname === '/korki') { ctx.waitUntil(zuzycie(env, 'trasy')); return korkiTomTom(req, u, env); }
     if (u.pathname === '/szukaj') return szukajTomTom(u, env, ctx);
     if (u.pathname === '/pogoda') return pogoda(u, ctx);
+    // Ustawienia aplikacji zmieniane z serwera (bez nowej wersji): co ile minut korki itd.
+    if (u.pathname === '/konfig') return new Response(JSON.stringify(KONFIG), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' } });
     if (u.pathname === '/stan') return new Response(JSON.stringify({ ok: true, tomtom: !!env.TOMTOM_KEY, zuzycie: await zuzycieStan(env) }), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' } });
     return new Response('Skrzydlata Navi: /trasa, /korki, /szukaj', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   },
 };
+
+// Start: pełna jakość (korki co 10 min do końca trasy). Przy większej liczbie użytkowników stopniowo zwiększać korkiMin / korkiSpokMin / korkiKoniecMin.
+const KONFIG = { korkiMin: 10, korkiSpokMin: 10, korkiKoniecMin: 0 };
 
 // Zużycie TomToma w miesiącu (pule: trasy = Routing, szukaj = Search, geokod = Geocoding).
 // Liczymy w pamięci podręcznej centrum danych i co 20 zapytań dopisujemy do KV (mało zapisów, wynik przybliżony ±20 na centrum).
