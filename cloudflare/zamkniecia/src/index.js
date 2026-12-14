@@ -1,3 +1,4 @@
+import { PRYWATNOSC } from './prywatnosc.js';
 // Skrzydlata Navi: serwer pośredniczący do TomToma (klucz ukryty) + kod źródeł zamknięć (używany w teście).
 // GET /zamkniecia.json -> {"v": czas, "z": [...]}   (format jak tools/utrudnienia.py)
 // GET /stan            -> stan każdego źródła (kiedy ostatnio się udało, ile pozycji, błąd)
@@ -17,6 +18,7 @@ export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
+    if (u.pathname === '/prywatnosc' || u.pathname === '/privacy') return new Response(PRYWATNOSC, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'max-age=3600' } });
     if (u.pathname === '/trasa') return trasaTomTom(u, env);
     if (u.pathname === '/korki') return korkiTomTom(req, u, env);
     if (u.pathname === '/szukaj') return szukajTomTom(u, env);
