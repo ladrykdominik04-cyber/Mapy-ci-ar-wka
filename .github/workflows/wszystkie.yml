@@ -1,7 +1,7 @@
 name: Wszystkie kraje offline
 on:
   schedule:
-    - cron: '17 23 * * 6'   # co tydzień: w nocy z soboty na niedzielę (23:17 UTC)
+    - cron: '15 0 1 * *'   # raz w miesiącu: 1. dnia o 00:15 UTC (01:15 czasu polskiego zimą)
   workflow_dispatch:
     inputs:
       tylko: { description: 'kody krajów spacją (puste = wszystkie)', required: false, default: '' }

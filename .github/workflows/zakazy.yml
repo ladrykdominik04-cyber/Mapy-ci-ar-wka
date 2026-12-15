@@ -2,7 +2,7 @@ name: Zakazy od państw (wysokość, masa, nacisk osi)
 # Oficjalne ograniczenia dla ciężarówek z otwartych baz państw -> zakazy/*.jsonl.gz
 # Co tydzień przed przebudową map (sobota 23:17 UTC) i na żądanie.
 on:
-  schedule: [{ cron: '17 19 * * 6' }]
+  schedule: [{ cron: '17 19 28 * *' }]
   workflow_dispatch:
     inputs:
       kraje: { description: 'kody krajów (puste = wszystkie)', default: '' }
