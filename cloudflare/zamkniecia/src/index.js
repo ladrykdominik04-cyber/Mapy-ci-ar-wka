@@ -26,6 +26,10 @@ export default {
     // Ustawienia aplikacji zmieniane z serwera (bez nowej wersji): co ile minut korki itd.
     if (u.pathname === '/konfig') return new Response(JSON.stringify(KONFIG), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' } });
     if (u.pathname === '/stan') return new Response(JSON.stringify({ ok: true, tomtom: !!env.TOMTOM_KEY, zuzycie: await zuzycieStan(env) }), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' } });
+    // Pośrednicy do darmowych usług OSM (z pamięcią podręczną i identyfikacją aplikacji, zamiast zapytań z każdego telefonu osobno)
+    if (u.pathname === '/photon') return osmPosrednik(req, 'https://photon.komoot.io/api/' + u.search, 3600, 'osm', 1500);
+    if (u.pathname === '/nominatim') return osmPosrednik(req, 'https://nominatim.openstreetmap.org/search' + u.search, 86400, 'osm', 1500);
+    if (u.pathname === '/overpass' && req.method === 'POST') return overpassPosrednik(req);
     // Anonimowe dzienne liczniki zużycia z aplikacji (tylko liczby, bez pozycji i tras) oraz odczyt dnia dla automatu raportów
     if (u.pathname === '/uzycie' && req.method === 'POST') return uzycieZapisz(req, env);
     if (u.pathname === '/raport') return raportDnia(req, u, env);
@@ -587,4 +591,42 @@ export async function raportDnia(req, u, env, fetchFn) {
     cursor = l.list_complete ? undefined : l.cursor;
   } while (cursor);
   return new Response(JSON.stringify({ dzien, urzadzen: lista.length, razem, lista }), { headers: CORS_JSON });
+}
+
+// ---- Pośrednicy OSM ----
+// Zasady usług: Nominatim (limit 1 zapytanie/s na całą aplikację, wymagana identyfikacja), Photon (uczciwe użycie), Overpass (limity dzienne, użycie komercyjne = własny lub płatny serwer).
+// Pośrednik: jedna identyfikacja (User-Agent), pamięć podręczna, dzienny limit na adres IP, jedno miejsce do podmiany dostawcy na płatnego.
+const OSM_UA = { 'User-Agent': 'SkrzydlataNavi/1.0 (+https://github.com/ladrykdominik04-cyber/Mapy-ci-ar-wka)', Accept: 'application/json' };
+const OSM_CORS = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8' };
+export async function osmPosrednik(req, url, ttl, pula, limit, fetchFn) {
+  try {
+    if (url.length > 1500) return new Response('{"blad":"za dlugie"}', { status: 414, headers: OSM_CORS });
+    const ip = req.headers.get('CF-Connecting-IP') || 'x';
+    if (!(await policz(pula + ':' + ip + ':' + new Date().toISOString().slice(0, 10), limit))) return new Response('{"blad":"limit dzienny"}', { status: 429, headers: OSM_CORS });
+    const r = await (fetchFn || fetch)(url, { headers: OSM_UA, cf: { cacheTtl: ttl, cacheEverything: true } });
+    return new Response(r.body, { status: r.status, headers: { ...OSM_CORS, 'Cache-Control': 'public, max-age=' + Math.min(ttl, 600) } });
+  } catch (e) { return new Response('{"blad":"serwer"}', { status: 502, headers: OSM_CORS }); }
+}
+const OVERPASS_SERWERY = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+export async function overpassPosrednik(req, fetchFn) {
+  try {
+    const t = await req.text();
+    if (t.length > 20000 || !t.startsWith('data=')) return new Response('{"blad":"zle zapytanie"}', { status: 400, headers: OSM_CORS });
+    const ip = req.headers.get('CF-Connecting-IP') || 'x';
+    if (!(await policz('ovp:' + ip + ':' + new Date().toISOString().slice(0, 10), 3000))) return new Response('{"blad":"limit dzienny"}', { status: 429, headers: OSM_CORS });
+    const c = typeof caches !== 'undefined' ? caches.default : null;
+    const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))).map(b => b.toString(16).padStart(2, '0')).join('');
+    const k = new Request('https://overpass.local/' + h);
+    if (c) { const r = await c.match(k); if (r) return new Response(r.body, { headers: OSM_CORS }); }
+    for (const sv of OVERPASS_SERWERY) {
+      try {
+        const r = await (fetchFn || fetch)(sv, { method: 'POST', headers: { ...OSM_UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: t });
+        if (!r.ok) continue;
+        const tekst = await r.text();
+        if (c) await c.put(k, new Response(tekst, { headers: { 'Cache-Control': 'max-age=600' } }));
+        return new Response(tekst, { headers: OSM_CORS });
+      } catch (e) {}
+    }
+    return new Response('{"blad":"serwery OSM nie odpowiadaja"}', { status: 502, headers: OSM_CORS });
+  } catch (e) { return new Response('{"blad":"serwer"}', { status: 502, headers: OSM_CORS }); }
 }

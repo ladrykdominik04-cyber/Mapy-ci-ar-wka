@@ -19,7 +19,8 @@ export const PRYWATNOSC = `<!DOCTYPE html><html lang="pl"><head><meta charset="u
 <li><b>TomTom</b> (TomTom International B.V.) — wyznaczanie tras, korki i wyszukiwanie. Otrzymuje współrzędne, parametry pojazdu i tekst wyszukiwania.</li>
 <li><b>MET Norway (Norweski Instytut Meteorologiczny)</b> — prognoza pogody dla punktów na trasie (tylko współrzędne).</li>
 <li><b>Cloudflare</b> — dostawca serwera, przez który przechodzą zapytania.</li>
-<li><b>Usługi OpenStreetMap</b> (Nominatim, Photon/Komoot, Overpass) i <b>OpenFreeMap</b> — wyszukiwanie adresów, podkład mapy i sprawdzanie ograniczeń wzdłuż trasy. Telefon łączy się z nimi bezpośrednio i przekazuje współrzędne lub tekst wyszukiwania.</li>
+<li><b>Usługi OpenStreetMap</b> (Nominatim, Photon/Komoot, Overpass) — wyszukiwanie adresów i sprawdzanie ograniczeń wzdłuż trasy. Zapytania przechodzą przez nasz serwer (Cloudflare), który przekazuje je dalej wraz ze współrzędnymi lub tekstem wyszukiwania; nie zapisujemy ich, a odpowiedzi mogą być przez krótki czas przechowywane w pamięci podręcznej. W razie niedostępności naszego serwera telefon może połączyć się z tymi usługami bezpośrednio.</li>
+<li><b>OpenFreeMap</b> — podkład mapy (kafelki). Telefon łączy się z nim bezpośrednio, a serwer widzi adres IP i obszar mapy.</li>
 <li><b>GitHub</b> — pobieranie map krajów i aktualizacji danych (bez danych o Tobie).</li>
 </ul>
 <h2>Jak długo przechowujemy dane</h2>
