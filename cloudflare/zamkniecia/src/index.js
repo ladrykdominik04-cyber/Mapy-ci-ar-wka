@@ -26,6 +26,9 @@ export default {
     // Ustawienia aplikacji zmieniane z serwera (bez nowej wersji): co ile minut korki itd.
     if (u.pathname === '/konfig') return new Response(JSON.stringify(KONFIG), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' } });
     if (u.pathname === '/stan') return new Response(JSON.stringify({ ok: true, tomtom: !!env.TOMTOM_KEY, zuzycie: await zuzycieStan(env) }), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' } });
+    // Anonimowe dzienne liczniki zużycia z aplikacji (tylko liczby, bez pozycji i tras) oraz odczyt dnia dla automatu raportów
+    if (u.pathname === '/uzycie' && req.method === 'POST') return uzycieZapisz(req, env);
+    if (u.pathname === '/raport') return raportDnia(req, u, env);
     return new Response('Skrzydlata Navi: /trasa, /korki, /szukaj', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   },
 };
@@ -532,4 +535,56 @@ export async function pogoda(u, ctx) {
     return { p: [+lat, +lon], g };
   }));
   return new Response(JSON.stringify({ pkt, zrodlo: 'MET Norway' }), { headers: nag });
+}
+
+// ---- Raporty zużycia: aplikacja raz na kilka godzin wysyła swoje liczniki z danego dnia (nadpisuje poprzednie), automat z GitHuba odczytuje dzień o 23:50 ----
+const KLUCZE_LICZNIKOW = ['trasa', 'korki', 'szukaj', 'pogoda', 'nav_min'];
+const CORS_JSON = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
+export async function uzycieZapisz(req, env) {
+  try {
+    if (!env.KV) return new Response('{"ok":false}', { status: 503, headers: CORS_JSON });
+    const t = await req.text();
+    if (t.length > 2000) return new Response('{"ok":false}', { status: 413, headers: CORS_JSON });
+    const j = JSON.parse(t), d = String(j.d || '').replace(/[^a-z0-9]/gi, '').slice(0, 8), dzien = String(j.dzien || '');
+    if (d.length < 6 || !/^\d{4}-\d{2}-\d{2}$/.test(dzien)) return new Response('{"ok":false}', { status: 400, headers: CORS_JSON });
+    const teraz = Date.now(), dz = Date.parse(dzien + 'T00:00:00Z');
+    if (!(dz > teraz - 3 * 864e5 && dz < teraz + 864e5)) return new Response('{"ok":false}', { status: 400, headers: CORS_JSON });
+    const c = {};
+    for (const k of KLUCZE_LICZNIKOW) { const v = j.c && j.c[k]; c[k] = Array.isArray(v) ? [Math.max(0, Math.min(99999, +v[0] || 0)), Math.max(0, Math.min(99999, +v[1] || 0))] : [0, 0]; }
+    await env.KV.put('rap:' + dzien + ':' + d, JSON.stringify(c), { expirationTtl: 3600 * 24 * 90 });
+    return new Response('{"ok":true}', { headers: CORS_JSON });
+  } catch (e) { return new Response('{"ok":false}', { status: 400, headers: CORS_JSON }); }
+}
+// Dostęp tylko dla automatu z prywatnego repozytorium (jego tymczasowy token GITHUB_TOKEN; sprawdzamy w GitHubie, czy ma dostęp do repozytorium)
+const REPO_RAPORTY = 'ladrykdominik04-cyber/Nawigacja-cysterna-';
+let tokenOk = {};
+export async function raportDozwolony(req, fetchFn) {
+  const h = req.headers.get('Authorization') || '', tok = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
+  if (tok.length < 20) return false;
+  const now = Date.now();
+  if (tokenOk[tok] && now - tokenOk[tok] < 300000) return true;
+  const r = await (fetchFn || fetch)('https://api.github.com/repos/' + REPO_RAPORTY, { headers: { Authorization: 'Bearer ' + tok, 'User-Agent': 'SkrzydlataNavi', Accept: 'application/vnd.github+json' } });
+  if (!r.ok) return false;
+  const j = await r.json().catch(() => null);
+  if (!j || j.full_name !== REPO_RAPORTY) return false;
+  tokenOk = { [tok]: now };
+  return true;
+}
+export async function raportDnia(req, u, env, fetchFn) {
+  if (!(await raportDozwolony(req, fetchFn))) return new Response('{"blad":"brak dostępu"}', { status: 403, headers: CORS_JSON });
+  const dzien = u.searchParams.get('dzien') || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dzien) || !env.KV) return new Response('{"blad":"zły dzień"}', { status: 400, headers: CORS_JSON });
+  const lista = [], razem = {}; KLUCZE_LICZNIKOW.forEach(k => razem[k] = [0, 0]);
+  let cursor;
+  do {
+    const l = await env.KV.list({ prefix: 'rap:' + dzien + ':', cursor });
+    for (const k of l.keys) {
+      const c = JSON.parse((await env.KV.get(k.name)) || 'null'); if (!c) continue;
+      const o = { d: k.name.split(':')[2] };
+      for (const q of KLUCZE_LICZNIKOW) { o[q] = c[q] || [0, 0]; razem[q][0] += o[q][0]; razem[q][1] += o[q][1]; }
+      lista.push(o);
+    }
+    cursor = l.list_complete ? undefined : l.cursor;
+  } while (cursor);
+  return new Response(JSON.stringify({ dzien, urzadzen: lista.length, razem, lista }), { headers: CORS_JSON });
 }
