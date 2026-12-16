@@ -360,17 +360,18 @@ function punktyTT(tr) {
 
 function parametryAuta(u, env) {
   const q = (k, def) => { const v = parseFloat(u.searchParams.get(k)); return isFinite(v) && v > 0 ? v : def; };
+  const m = u.searchParams.get('m'), tryb = m === 'bus' ? 'bus' : m === 'van' ? 'van' : 'truck';  // typ pojazdu: ciężarówka / autobus / dostawczak
   const par = new URLSearchParams({
-    travelMode: 'truck', routeType: 'fastest', traffic: 'true', vehicleCommercial: 'true',
+    travelMode: tryb, routeType: 'fastest', traffic: 'true', vehicleCommercial: 'true',
     vehicleWeight: String(Math.round(q('t', 40) * 1000)), vehicleAxleWeight: String(Math.round(q('ax', 11.5) * 1000)),
     vehicleNumberOfAxles: String(Math.round(q('n', 5))), vehicleLength: String(q('l', 16.5)), vehicleWidth: String(q('s', 2.55)),
     vehicleHeight: String(q('h', 4)), vehicleMaxSpeed: String(Math.round(q('v', 90))), key: env.TOMTOM_KEY,
   });
-  if (u.searchParams.get('hz') === '1') par.set('vehicleLoadType', 'otherHazmatGeneral');
+  if (tryb === 'truck' && u.searchParams.get('hz') === '1') par.set('vehicleLoadType', 'otherHazmatGeneral');
   if (u.searchParams.get('g') === '1') { par.set('instructionsType', 'coded'); for (const t of ['motorway', 'speedLimit', 'urban', 'country']) par.append('sectionType', t); }
   const hd = parseFloat(u.searchParams.get('hd')); if (isFinite(hd)) par.set('vehicleHeading', String(Math.round((hd % 360 + 360) % 360)));  // kierunek jazdy na starcie
   const tun = (u.searchParams.get('tun') || '').toUpperCase();
-  if (/^[BCDE]$/.test(tun)) par.set('vehicleAdrTunnelRestrictionCode', tun);
+  if (tryb === 'truck' && /^[BCDE]$/.test(tun)) par.set('vehicleAdrTunnelRestrictionCode', tun);
   const av = []; if (u.searchParams.get('tolls') === '1') av.push('tollRoads'); if (u.searchParams.get('ferry') === '1') av.push('ferries'); if (u.searchParams.get('hw') === '1') av.push('motorways');
   for (const a of av) par.append('avoid', a);
   return par;
