@@ -21,7 +21,7 @@ export const PRYWATNOSC = `<!DOCTYPE html><html lang="pl"><head><meta charset="u
 <li><b>Cloudflare</b> — dostawca serwera, przez który przechodzą zapytania.</li>
 <li><b>Usługi OpenStreetMap</b> (Nominatim, Photon/Komoot, Overpass) — wyszukiwanie adresów i sprawdzanie ograniczeń wzdłuż trasy. Zapytania przechodzą przez nasz serwer (Cloudflare), który przekazuje je dalej wraz ze współrzędnymi lub tekstem wyszukiwania; nie zapisujemy ich, a odpowiedzi mogą być przez krótki czas przechowywane w pamięci podręcznej. W razie niedostępności naszego serwera telefon może połączyć się z tymi usługami bezpośrednio.</li>
 <li><b>OpenFreeMap</b> — podkład mapy (kafelki). Telefon łączy się z nim bezpośrednio, a serwer widzi adres IP i obszar mapy.</li>
-<li><b>GitHub</b> — pobieranie map krajów i aktualizacji danych (bez danych o Tobie).</li>
+<li><b>GitHub</b> i <b>jsDelivr</b> (sieć CDN) — pobieranie map krajów i aktualizacji danych. Te serwisy widzą adres IP telefonu, nie otrzymują żadnych danych o Tobie.</li>
 </ul>
 <h2>Jak długo przechowujemy dane</h2>
 <p>Serwer nie zapisuje tras ani pozycji. Licznik zapytań dla identyfikatora instalacji jest kasowany po 2 dniach, dzienne liczniki zużycia po 90 dniach (zbiorcze raporty bez identyfikatorów mogą być przechowywane dłużej), a prognozy pogody są przechowywane w pamięci podręcznej do 1 godziny. Ulubione miejsca, ostatnie cele, ustawienia, pobrane mapy i dziennik działania są zapisane wyłącznie na Twoim telefonie i znikają po odinstalowaniu aplikacji lub wyczyszczeniu jej danych.</p>
@@ -38,7 +38,7 @@ export const PRYWATNOSC = `<!DOCTYPE html><html lang="pl"><head><meta charset="u
 <div class="en"><h1>Privacy policy — Skrzydlata Navi (English)</h1>
 <p>Skrzydlata Navi is a truck navigation app. No account, no ads, no sale of data.</p>
 <p><b>Data processed:</b> GPS location (on the device; coordinates of start, destination, stops and current position are sent to our server when you calculate a route, check traffic, weather or search), vehicle parameters (weight, height, width, length, axle load, ADR), search text, and a random installation ID used only for rate limiting.</p>
-<p><b>Recipients:</b> TomTom (routing, traffic, search), MET Norway (weather, coordinates only), Cloudflare (server provider), OpenStreetMap services (Nominatim, Photon, Overpass, Valhalla) and OpenFreeMap (address search, map tiles, restriction checks — coordinates or search text sent directly from the phone), GitHub (map downloads).</p>
+<p><b>Recipients:</b> TomTom (routing, traffic, search), MET Norway (weather, coordinates only), Cloudflare (server provider), OpenStreetMap services (Nominatim, Photon, Overpass), GitHub and jsDelivr (map packs) and OpenFreeMap (address search, map tiles, restriction checks — coordinates or search text sent directly from the phone), GitHub (map downloads).</p>
 <p><b>Retention:</b> the server does not store routes or positions; the request counter expires after 2 days, weather cache after 1 hour. Favourites, settings, maps and logs stay on your phone only.</p>
 <p><b>Contact:</b> Dominik Ladryk, via the developer e-mail shown on the Google Play listing.</p></div>
 </body></html>`;

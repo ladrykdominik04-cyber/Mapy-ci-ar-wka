@@ -19,9 +19,9 @@ export default {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
     if (u.pathname === '/prywatnosc' || u.pathname === '/privacy') return new Response(PRYWATNOSC, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'max-age=3600' } });
-    if (u.pathname === '/trasa') { ctx.waitUntil(zuzycie(env, 'trasy')); return trasaTomTom(u, env); }
-    if (u.pathname === '/korki') { ctx.waitUntil(zuzycie(env, 'trasy')); return korkiTomTom(req, u, env); }
-    if (u.pathname === '/szukaj') return szukajTomTom(u, env, ctx);
+    if (u.pathname === '/trasa') { const z = await bramka(req, env, 'trasa', ['trasy'], 300); if (z) return z; ctx.waitUntil(zuzycie(env, 'trasy')); return trasaTomTom(u, env); }
+    if (u.pathname === '/korki') { const z = await bramka(req, env, 'korki', ['trasy'], 450); if (z) return z; ctx.waitUntil(zuzycie(env, 'trasy')); return korkiTomTom(req, u, env); }
+    if (u.pathname === '/szukaj') { const z = await bramka(req, env, 'szukaj', ['szukaj', 'geokod'], 750); if (z) return z; return szukajTomTom(u, env, ctx); }
     if (u.pathname === '/pogoda') return pogoda(u, ctx);
     // Ustawienia aplikacji zmieniane z serwera (bez nowej wersji): co ile minut korki itd.
     if (u.pathname === '/konfig') return new Response(JSON.stringify(KONFIG), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' } });
@@ -59,6 +59,30 @@ async function zuzycieStan(env) {
   const mies = new Date().toISOString().slice(0, 7), out = { miesiac: mies };
   for (const p of Object.keys(PULE)) { const v = env.KV ? +(await env.KV.get('uz:' + mies + ':' + p)) || 0 : 0; out[p] = { uzyte: v, limit: PULE[p], proc: Math.round(v * 100 / PULE[p]) }; }
   return out;
+}
+
+// Bezpieczniki: (1) limit dzienny na adres IP (numerek telefonu podaje sam telefon, więc sam nie chroni), (2) twardy stop, gdy darmowa pula TomToma w miesiącu
+// dojdzie do 95% (żeby nic nie przekroczyło puli i nie zaczęło kosztować). Stan puli sprawdzamy w KV nie częściej niż co 5 minut na centrum danych.
+export async function bramka(req, env, nazwa, pule, limitIp) {
+  const bl = (m) => new Response(JSON.stringify({ blad: m }), { status: 429, headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+  const ip = req.headers.get('CF-Connecting-IP') || 'brak';
+  if (!(await policz('ip:' + nazwa + ':' + new Date().toISOString().slice(0, 10) + ':' + ip, limitIp))) return bl('limit dzienny (adres)');
+  try {
+    if (typeof caches === 'undefined' || !env.KV) return null;
+    const mies = new Date().toISOString().slice(0, 7), c = caches.default;
+    for (const p of pule) {
+      const k = new Request('https://licznik.local/pula/' + mies + '/' + p), r = await c.match(k);
+      let blok;
+      if (r) blok = (await r.text()) === '1';
+      else {
+        const v = +(await env.KV.get('uz:' + mies + ':' + p)) || 0;
+        blok = v >= PULE[p] * 0.95;
+        await c.put(k, new Response(blok ? '1' : '0', { headers: { 'Cache-Control': 'max-age=300' } }));
+      }
+      if (blok) return bl('darmowa pula wyczerpana, spróbuj później');
+    }
+  } catch (e) {}
+  return null;
 }
 
 // Licznik dzienny na telefon w pamięci podręcznej Cloudflare (darmowa, bez limitu zapisów; liczy w obrębie jednego centrum danych, na ochronę wystarczy)
