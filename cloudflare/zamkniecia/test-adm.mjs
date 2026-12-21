@@ -1,0 +1,10 @@
+import { zglosz, ocen, lista } from './src/zgloszenia.js';
+import { zglosz as fk, lista as fkl } from './src/falszywe.js';
+const m=new Map(),env={ADMIN_IDS:'boss1234567',KV:{get:async k=>m.get(k)||null,put:async(k,v)=>m.set(k,v)}};let n=0;const w=async()=>n++;
+const P=(u,b)=>new Request('https://x'+u,{method:'POST',body:JSON.stringify(b)});
+const g=async()=>(await (await lista(new URL('https://x/zgloszenia?lat=52.1&lon=20.1'),env)).json()).z;
+await zglosz(P('/',{d:'zwykly12345',t:'policja',lat:52.1,lon:20.1,bo:false}),env,w);console.log('zwykły sam:',(await g()).length);
+await zglosz(P('/',{d:'boss1234567',t:'kontrola',lat:52.1,lon:20.1,bo:false}),env,w);console.log('szef sam:',(await g()).map(x=>x.t));
+await zglosz(P('/',{d:'boss1234567',t:'fotoradar',lat:52.1,lon:20.1,bo:true}),env,w);console.log('szef fotoradar nowy, notatki:',n);
+const z=(await g()).find(x=>x.t==='kontrola');await ocen(P('/',{d:'boss1234567',id:z.id,lat:52.1,lon:20.1,ok:false}),env);console.log('szef "już nie ma":',(await g()).map(x=>x.t));
+await fk(P('/',{d:'boss1234567',id:'999',lat:52.1,lon:20.1}),env,w);console.log('fałszywy, szef sam:',(await (await fkl(new URL('https://x/falszywe?lat=52.1&lon=20.1'),env)).json()).id,'notatki',n);

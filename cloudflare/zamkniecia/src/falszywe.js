@@ -12,6 +12,9 @@ async function limit(d) {
 async function czytaj(env, k) { try { return JSON.parse((await env.KV.get('fk:' + k)) || '[]') } catch (e) { return [] } }
 async function zapisz(env, k, l) { await env.KV.put('fk:' + k, JSON.stringify(l.slice(-MAX)), { expirationTtl: 400 * 86400 }) }
 
+// zaufane urządzenia (właściciel aplikacji): lista numerów w ukrytej zmiennej ADMIN_IDS na serwerze, nie w kodzie
+export const zaufany = (d, env) => !!(env && env.ADMIN_IDS) && String(env.ADMIN_IDS).split(/[,\s]+/).map(dev).filter(x => x.length >= 6).includes(d);
+
 async function notatka(z) {
   try {
     const tekst = 'Skrzydlata Navi (aplikacja dla kierowców): 2 różnych kierowców zgłosiło, że fotoradaru tu nie ma (węzeł OSM ' + z.id + '). Prosimy o weryfikację na miejscu. / '
@@ -41,6 +44,7 @@ export async function zglosz(req, env, wyslij = notatka) {
     let z = l.find(x => x.id === id);
     if (!z) { z = { id, lat: +lat.toFixed(6), lon: +lon.toFixed(6), ds: [], n: 0 }; l.push(z) }
     if (!z.ds.includes(d)) z.ds.push(d);
+    if (zaufany(d, env) && !z.ds.includes('adm')) z.ds.push('adm');
     let nowa = false;
     if (z.ds.length >= 2 && !z.n) { z.n = 1; nowa = true }
     await zapisz(env, k, l);

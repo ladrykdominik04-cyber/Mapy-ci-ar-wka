@@ -1,7 +1,7 @@
 // Zgłoszenia kierowców: fotoradar, policja, kontrola, wypadek, przeszkoda.
 // Zgłoszenie staje się widoczne dla innych dopiero, gdy potwierdzą je 2 RÓŻNE urządzenia (jedno urządzenie nie dubluje się).
 // Zapis w KV: klucz zg:<kratka> (kratka 0,2 stopnia), wartość = tablica zgłoszeń. Urządzenia trzymamy tylko jako krótki skrót.
-import { notatkaNowy } from './falszywe.js';
+import { notatkaNowy, zaufany } from './falszywe.js';
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
 // typ: [czas życia w sekundach, promień łączenia zgłoszeń w metrach]
 export const TYPY = { fotoradar: [30 * 86400, 150], policja: [2 * 3600, 500], kontrola: [2 * 3600, 500], wypadek: [3 * 3600, 400], przeszkoda: [3 * 3600, 300] };
@@ -30,6 +30,7 @@ export async function zglosz(req, env, wyslij = notatkaNowy) {
     let z = lista.find(x => x.t === typ && dist(x.lat, x.lon, lat, lon) < TYPY[typ][1]);
     if (z) { if (!z.ds.includes(d)) z.ds.push(d); z.ts = teraz; z.nz = (z.nz || []).filter(x => x !== d) }
     else { z = { id: Math.random().toString(36).slice(2, 10), t: typ, lat: +lat.toFixed(5), lon: +lon.toFixed(5), hd, ts: teraz, ds: [d], nz: [] }; lista.push(z) }
+    if (zaufany(d, env) && !z.ds.includes('adm')) z.ds.push('adm');
     // nowy stały fotoradar, którego nie ma w OSM (aplikacja sprawdza to u siebie): po 2 różnych urządzeniach jedna notatka do OSM
     if (typ === 'fotoradar') { const bo = j.bo === true; z.bo = z.bo === undefined ? bo : (z.bo && bo) }
     let nota = false;
@@ -50,7 +51,7 @@ export async function ocen(req, env) {
     const klucz = kr(lat, lon), teraz = Date.now(); let lista = (await czytaj(env, klucz)).filter(z => TYPY[z.t] && zywe(z, teraz));
     const z = lista.find(x => x.id === id); if (!z) return odp({ ok: true });
     if (j.ok) { if (!z.ds.includes(d)) z.ds.push(d); z.ts = teraz; z.nz = (z.nz || []).filter(x => x !== d) }
-    else { if (!(z.nz || (z.nz = [])).includes(d)) z.nz.push(d); if (z.nz.length >= 2) lista = lista.filter(x => x !== z) }
+    else { if (!(z.nz || (z.nz = [])).includes(d)) z.nz.push(d); if (zaufany(d, env) && !z.nz.includes('adm')) z.nz.push('adm'); if (z.nz.length >= 2) lista = lista.filter(x => x !== z) }
     await zapisz(env, klucz, lista);
     return odp({ ok: true });
   } catch (e) { return odp({ ok: false }, 400) }
