@@ -11,6 +11,7 @@ export const PRYWATNOSC = `<!DOCTYPE html><html lang="pl"><head><meta charset="u
 <li><b>Parametry pojazdu</b> — masa, wysokość, szerokość, długość, nacisk na oś, ADR. Wysyłane razem z zapytaniem o trasę, żeby trasa uwzględniała ograniczenia.</li>
 <li><b>Wpisywane wyszukiwania</b> — tekst wyszukiwania adresu lub miejsca.</li>
 <li><b>Losowy identyfikator instalacji</b> — tworzony na telefonie, nie jest powiązany z Twoją osobą. Służy do ograniczania liczby zapytań (ochrona przed nadużyciami) oraz do anonimowych statystyk zużycia.</li>
+<li><b>Zgłoszenia kierowców</b> — gdy sam dotkniesz przycisku zgłoszenia (fotoradar, policja, kontrola, wypadek, przeszkoda), na serwer wysyłany jest rodzaj zgłoszenia, współrzędne miejsca, kierunek jazdy, czas oraz skrócony losowy identyfikator instalacji. Zgłoszenie jest pokazywane innym kierowcom dopiero po potwierdzeniu przez drugie urządzenie. Nie zapisujemy tras ani historii zgłoszeń powiązanej z osobą.</li>
 <li><b>Dzienne liczniki zużycia</b> — raz na kilka godzin aplikacja wysyła na serwer same liczby: ile razy danego dnia wyznaczała trasę, sprawdzała korki, wyszukiwała i pobierała pogodę oraz ile minut trwała nawigacja, razem ze skróconym losowym identyfikatorem instalacji. Bez pozycji, tras, adresów i treści wyszukiwań. Służą do planowania kosztów i wykrywania nadużyć.</li>
 </ul>
 <p>Nie zbieramy imienia, numeru telefonu, kontaktów, zdjęć ani historii przejazdów na serwerze.</p>
@@ -24,7 +25,7 @@ export const PRYWATNOSC = `<!DOCTYPE html><html lang="pl"><head><meta charset="u
 <li><b>GitHub</b> i <b>jsDelivr</b> (sieć CDN) — pobieranie map krajów i aktualizacji danych. Te serwisy widzą adres IP telefonu, nie otrzymują żadnych danych o Tobie.</li>
 </ul>
 <h2>Jak długo przechowujemy dane</h2>
-<p>Serwer nie zapisuje tras ani pozycji. Licznik zapytań dla identyfikatora instalacji jest kasowany po 2 dniach, dzienne liczniki zużycia po 90 dniach (zbiorcze raporty bez identyfikatorów mogą być przechowywane dłużej), a prognozy pogody są przechowywane w pamięci podręcznej do 1 godziny. Ulubione miejsca, ostatnie cele, ustawienia, pobrane mapy i dziennik działania są zapisane wyłącznie na Twoim telefonie i znikają po odinstalowaniu aplikacji lub wyczyszczeniu jej danych.</p>
+<p>Serwer nie zapisuje tras ani pozycji (poza miejscem zgłoszenia, które sam wysłałeś). Zgłoszenia kierowców wygasają automatycznie: policja i kontrole po 2 godzinach, wypadki i przeszkody po 3 godzinach, fotoradary po 30 dniach bez potwierdzenia. Licznik zapytań dla identyfikatora instalacji jest kasowany po 2 dniach, dzienne liczniki zużycia po 90 dniach (zbiorcze raporty bez identyfikatorów mogą być przechowywane dłużej), a prognozy pogody są przechowywane w pamięci podręcznej do 1 godziny. Ulubione miejsca, ostatnie cele, ustawienia, pobrane mapy i dziennik działania są zapisane wyłącznie na Twoim telefonie i znikają po odinstalowaniu aplikacji lub wyczyszczeniu jej danych.</p>
 <h2>Udostępnianie przez Ciebie</h2>
 <p>Funkcje „wyślij czas przyjazdu” i „kopiuj raport” przekazują dane tylko wtedy, gdy sam je wyślesz — przez SMS, komunikator lub schowek telefonu.</p>
 <h2>Bezpieczeństwo</h2>

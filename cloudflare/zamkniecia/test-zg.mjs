@@ -1,0 +1,13 @@
+import { zglosz, ocen, lista } from './src/zgloszenia.js';
+const pam=new Map();const env={KV:{get:async k=>pam.get(k)??null,put:async(k,v)=>{pam.set(k,v)}}};
+const P=(o)=>new Request('https://x/',{method:'POST',body:JSON.stringify(o)});
+const g=async()=>(await (await lista(new URL('https://x/zgloszenia?lat=53.1&lon=20.5'),env)).json()).z;
+let r=await (await zglosz(P({d:'aaaaaa1',t:'policja',lat:53.1,lon:20.5}),env)).json();console.log('1 urządzenie',r,(await g()).length);
+for(let i=0;i<5;i++)await zglosz(P({d:'aaaaaa1',t:'policja',lat:53.1001,lon:20.5}),env);console.log('to samo 5x',(await g()).length);
+r=await (await zglosz(P({d:'bbbbbb2',t:'policja',lat:53.1002,lon:20.5003}),env)).json();console.log('2 urządzenia',r,(await g()).length);
+const id=(await g())[0].id;
+await ocen(P({d:'cccccc3',id,lat:53.1,lon:20.5,ok:false}),env);console.log('1 głos nie ma',(await g()).length);
+await ocen(P({d:'cccccc3',id,lat:53.1,lon:20.5,ok:false}),env);console.log('ten sam głos 2x',(await g()).length);
+await ocen(P({d:'dddddd4',id,lat:53.1,lon:20.5,ok:false}),env);console.log('2 różne nie ma',(await g()).length);
+r=await (await zglosz(P({d:'x',t:'policja',lat:1,lon:1}),env)).json();console.log('zły',r);
+r=await (await zglosz(P({d:'eeeeee5',t:'pies',lat:1,lon:1}),env)).json();console.log('zły typ',r);
