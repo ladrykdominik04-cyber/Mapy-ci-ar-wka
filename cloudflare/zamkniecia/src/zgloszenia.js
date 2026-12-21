@@ -4,7 +4,8 @@
 import { notatkaNowy, zaufany } from './falszywe.js';
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
 // typ: [czas życia w sekundach, promień łączenia zgłoszeń w metrach]
-export const TYPY = { fotoradar: [30 * 86400, 150], policja: [2 * 3600, 500], kontrola: [2 * 3600, 500], wypadek: [3 * 3600, 400], przeszkoda: [3 * 3600, 300] };
+// trzeci element: ile RÓŻNYCH urządzeń musi zgłosić, żeby zgłoszenie pokazało się innym (mobilny fotoradar od razu, bo szybko znika)
+export const TYPY = { fotoradar: [180 * 86400, 150, 2], fotomobilny: [3 * 3600, 500, 1], policja: [2 * 3600, 500, 2], kontrola: [2 * 3600, 500, 2], wypadek: [3 * 3600, 400, 2], przeszkoda: [3 * 3600, 300, 2] };
 const KRATKA = 0.2, MAX_W_KRATCE = 400, LIMIT_NA_GODZINE = 12;
 const kr = (lat, lon) => Math.floor(lat / KRATKA) + ':' + Math.floor(lon / KRATKA);
 function dist(a, b, c, d) { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.sqrt(x * x + y * y) * 6371000; }
@@ -14,7 +15,7 @@ async function limit(d) {
   try { if (typeof caches === 'undefined') return true; const c = caches.default, k = new Request('https://zgrl.local/' + d + '/' + Math.floor(Date.now() / 3600e3)), r = await c.match(k), n = (r ? +(await r.text()) || 0 : 0) + 1; await c.put(k, new Response(String(n), { headers: { 'Cache-Control': 'max-age=3600' } })); return n <= LIMIT_NA_GODZINE } catch (e) { return true }
 }
 async function czytaj(env, klucz) { try { return JSON.parse((await env.KV.get('zg:' + klucz)) || '[]') } catch (e) { return [] } }
-async function zapisz(env, klucz, lista) { await env.KV.put('zg:' + klucz, JSON.stringify(lista.slice(-MAX_W_KRATCE)), { expirationTtl: 31 * 86400 }) }
+async function zapisz(env, klucz, lista) { await env.KV.put('zg:' + klucz, JSON.stringify(lista.slice(-MAX_W_KRATCE)), { expirationTtl: 190 * 86400 }) }
 const zywe = (z, t) => (t - z.ts) / 1000 < TYPY[z.t][0];
 
 export async function zglosz(req, env, wyslij = notatkaNowy) {
@@ -37,7 +38,7 @@ export async function zglosz(req, env, wyslij = notatkaNowy) {
     if (typ === 'fotoradar' && z.ds.length >= 2 && z.bo && !z.nn) { z.nn = 1; nota = true }
     await zapisz(env, klucz, lista);
     if (nota) await wyslij(z);
-    return odp({ ok: true, potwierdzone: z.ds.length >= 2, ile: z.ds.length });
+    return odp({ ok: true, potwierdzone: z.ds.length >= TYPY[typ][2], ile: z.ds.length });
   } catch (e) { return odp({ ok: false }, 400) }
 }
 
@@ -64,7 +65,7 @@ export async function lista(u, env) {
     const lat = +u.searchParams.get('lat'), lon = +u.searchParams.get('lon'); if (!(lat > -90 && lat < 90 && lon > -180 && lon < 180)) return odp({ z: [] }, 400);
     const teraz = Date.now(), a = Math.floor(lat / KRATKA), b = Math.floor(lon / KRATKA), out = [];
     const czesci = await Promise.all([-1, 0, 1].flatMap(da => [-1, 0, 1].map(db => czytaj(env, (a + da) + ':' + (b + db)))));
-    for (const l of czesci) for (const z of l) if (TYPY[z.t] && zywe(z, teraz) && z.ds.length >= 2 && dist(lat, lon, z.lat, z.lon) < 45000) out.push({ id: z.id, t: z.t, lat: z.lat, lon: z.lon, hd: z.hd, ts: z.ts, n: z.ds.length });
+    for (const l of czesci) for (const z of l) if (TYPY[z.t] && zywe(z, teraz) && z.ds.length >= TYPY[z.t][2] && dist(lat, lon, z.lat, z.lon) < 45000) out.push({ id: z.id, t: z.t, lat: z.lat, lon: z.lon, hd: z.hd, ts: z.ts, n: z.ds.length });
     return new Response(JSON.stringify({ z: out }), { headers: { ...CORS, 'Cache-Control': 'public, max-age=45' } });
   } catch (e) { return odp({ z: [] }) }
 }
