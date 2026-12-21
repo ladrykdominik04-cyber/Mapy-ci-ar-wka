@@ -21,6 +21,15 @@ async function notatka(z) {
   } catch (e) { return false }
 }
 
+export async function notatkaNowy(z) {
+  try {
+    const tekst = 'Skrzydlata Navi (aplikacja dla kierowców): 2 różnych kierowców zgłosiło w tym miejscu stały fotoradar, którego nie ma w mapie. Prosimy o weryfikację na miejscu. / '
+      + 'Two different drivers using a navigation app report a fixed speed camera here that is missing from the map. Please verify on the ground and map it (highway=speed_camera) if it exists.';
+    const r = await fetch('https://api.openstreetmap.org/api/0.6/notes.json', { method: 'POST', headers: { 'User-Agent': 'SkrzydlataNavi/1.0 (notes from drivers; contact via app privacy page)', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'lat=' + z.lat + '&lon=' + z.lon + '&text=' + encodeURIComponent(tekst) });
+    return r.ok;
+  } catch (e) { return false }
+}
+
 export async function zglosz(req, env, wyslij = notatka) {
   try {
     if (!env.KV) return odp({ ok: false }, 503);

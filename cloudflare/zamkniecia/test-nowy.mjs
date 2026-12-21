@@ -1,0 +1,10 @@
+import { zglosz } from './src/zgloszenia.js';
+const m=new Map(),env={KV:{get:async k=>m.get(k)||null,put:async(k,v)=>m.set(k,v)}};let n=0;const w=async()=>n++;
+const r=(d,bo,t='fotoradar')=>new Request('https://x',{method:'POST',body:JSON.stringify({d,t,lat:52.1,lon:20.1,bo})});
+await zglosz(r('aaaaaa1',true),env,w);await zglosz(r('aaaaaa1',true),env,w);console.log('1 urządzenie:',n);
+await zglosz(r('bbbbbb2',true),env,w);console.log('2 urządzenia, brak w OSM:',n);
+await zglosz(r('cccccc3',true),env,w);console.log('3. urządzenie:',n);
+await zglosz(r('d1d1d1',false),env,w);await zglosz(r('e2e2e2',false),env,w);console.log('2 urządzenia, jest w OSM (inne miejsce nie, to samo):',n);
+const m2=new Map();env.KV.get=async k=>m2.get(k)||null;env.KV.put=async(k,v)=>m2.set(k,v);n=0;
+const q=(d,bo)=>new Request('https://x',{method:'POST',body:JSON.stringify({d,t:'policja',lat:50,lon:19,bo})});
+await zglosz(q('aaaaaa1',true),env,w);await zglosz(q('bbbbbb2',true),env,w);console.log('policja:',n);

@@ -1,6 +1,7 @@
 // Zgłoszenia kierowców: fotoradar, policja, kontrola, wypadek, przeszkoda.
 // Zgłoszenie staje się widoczne dla innych dopiero, gdy potwierdzą je 2 RÓŻNE urządzenia (jedno urządzenie nie dubluje się).
 // Zapis w KV: klucz zg:<kratka> (kratka 0,2 stopnia), wartość = tablica zgłoszeń. Urządzenia trzymamy tylko jako krótki skrót.
+import { notatkaNowy } from './falszywe.js';
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
 // typ: [czas życia w sekundach, promień łączenia zgłoszeń w metrach]
 export const TYPY = { fotoradar: [30 * 86400, 150], policja: [2 * 3600, 500], kontrola: [2 * 3600, 500], wypadek: [3 * 3600, 400], przeszkoda: [3 * 3600, 300] };
@@ -16,7 +17,7 @@ async function czytaj(env, klucz) { try { return JSON.parse((await env.KV.get('z
 async function zapisz(env, klucz, lista) { await env.KV.put('zg:' + klucz, JSON.stringify(lista.slice(-MAX_W_KRATCE)), { expirationTtl: 31 * 86400 }) }
 const zywe = (z, t) => (t - z.ts) / 1000 < TYPY[z.t][0];
 
-export async function zglosz(req, env) {
+export async function zglosz(req, env, wyslij = notatkaNowy) {
   try {
     if (!env.KV) return odp({ ok: false }, 503);
     const t = await req.text(); if (t.length > 600) return odp({ ok: false }, 413);
@@ -29,7 +30,12 @@ export async function zglosz(req, env) {
     let z = lista.find(x => x.t === typ && dist(x.lat, x.lon, lat, lon) < TYPY[typ][1]);
     if (z) { if (!z.ds.includes(d)) z.ds.push(d); z.ts = teraz; z.nz = (z.nz || []).filter(x => x !== d) }
     else { z = { id: Math.random().toString(36).slice(2, 10), t: typ, lat: +lat.toFixed(5), lon: +lon.toFixed(5), hd, ts: teraz, ds: [d], nz: [] }; lista.push(z) }
+    // nowy stały fotoradar, którego nie ma w OSM (aplikacja sprawdza to u siebie): po 2 różnych urządzeniach jedna notatka do OSM
+    if (typ === 'fotoradar') { const bo = j.bo === true; z.bo = z.bo === undefined ? bo : (z.bo && bo) }
+    let nota = false;
+    if (typ === 'fotoradar' && z.ds.length >= 2 && z.bo && !z.nn) { z.nn = 1; nota = true }
     await zapisz(env, klucz, lista);
+    if (nota) await wyslij(z);
     return odp({ ok: true, potwierdzone: z.ds.length >= 2, ile: z.ds.length });
   } catch (e) { return odp({ ok: false }, 400) }
 }
