@@ -1,5 +1,6 @@
 import { PRYWATNOSC } from './prywatnosc.js';
 import { zglosz, ocen, lista as zgLista } from './zgloszenia.js';
+import { zglosz as fkZglosz, lista as fkLista } from './falszywe.js';
 // Skrzydlata Navi: serwer pośredniczący do TomToma (klucz ukryty) + kod źródeł zamknięć (używany w teście).
 // GET /zamkniecia.json -> {"v": czas, "z": [...]}   (format jak tools/utrudnienia.py)
 // GET /stan            -> stan każdego źródła (kiedy ostatnio się udało, ile pozycji, błąd)
@@ -36,6 +37,8 @@ export default {
     if (u.pathname === '/zgloszenie' && req.method === 'POST') return zglosz(req, env);
     if (u.pathname === '/zgloszenie/ocena' && req.method === 'POST') return ocen(req, env);
     if (u.pathname === '/zgloszenia') return zgLista(u, env);
+    if (u.pathname === '/falszywy' && req.method === 'POST') return fkZglosz(req, env);
+    if (u.pathname === '/falszywe') return fkLista(u, env);
     if (u.pathname === '/raport') return raportDnia(req, u, env);
     return new Response('Skrzydlata Navi: /trasa, /korki, /szukaj', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   },

@@ -1,0 +1,11 @@
+import { zglosz, lista } from './src/falszywe.js';
+const m=new Map(),env={KV:{get:async k=>m.get(k)||null,put:async(k,v)=>m.set(k,v)}};let notatki=0;
+const req=(d,id)=>new Request('https://x/falszywy',{method:'POST',body:JSON.stringify({d,id,lat:53.4,lon:14.6})});
+const w=async()=>notatki++;
+const g=async()=>(await (await lista(new URL('https://x/falszywe?lat=53.4&lon=14.6'),env)).json()).id;
+await zglosz(req('aaaaaa1','123'),env,w);await zglosz(req('aaaaaa1','123'),env,w);
+console.log('1 urządzenie 2x:',await g(),'notatki',notatki);
+const r=await (await zglosz(req('bbbbbb2','123'),env,w)).json();
+console.log('2 urządzenia:',await g(),'notatki',notatki,r);
+await zglosz(req('cccccc3','123'),env,w);console.log('3. urządzenie, notatki nadal',notatki);
+console.log('zły',(await zglosz(new Request('https://x',{method:'POST',body:'{}'}),env,w)).status);
