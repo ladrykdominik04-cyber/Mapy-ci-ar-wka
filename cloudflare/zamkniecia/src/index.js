@@ -412,7 +412,7 @@ function parametryAuta(u, env) {
   const hd = parseFloat(u.searchParams.get('hd')); if (isFinite(hd)) par.set('vehicleHeading', String(Math.round((hd % 360 + 360) % 360)));  // kierunek jazdy na starcie
   const tun = (u.searchParams.get('tun') || '').toUpperCase();
   if (tryb === 'truck' && /^[BCDE]$/.test(tun)) par.set('vehicleAdrTunnelRestrictionCode', tun);
-  const av = []; if (u.searchParams.get('tolls') === '1') av.push('tollRoads'); if (u.searchParams.get('ferry') === '1') av.push('ferries'); if (u.searchParams.get('hw') === '1') av.push('motorways');
+  const av = []; if (u.searchParams.get('tolls') === '1') av.push('tollRoads'); if (u.searchParams.get('ferry') === '1') av.push('ferries'); if (u.searchParams.get('hw') === '1') av.push('motorways'); if (u.searchParams.get('unp') === '1') av.push('unpavedRoads');
   for (const a of av) par.append('avoid', a);
   return par;
 }
