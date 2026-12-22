@@ -7,6 +7,7 @@ on:
       kraj: { description: 'ścieżka Geofabrik kraju, np. europe/lithuania', required: true }
       sasiedzi: { description: 'ścieżki Geofabrik sąsiadów, spacją', required: true }
       lista: { description: 'zapisać listę krajów', type: boolean, default: true }
+      bez_warstw: { description: 'warstwy mapy do pominięcia (planetiler --exclude-layers), np. poi,housenumber', required: false, default: '' }
   workflow_call:
     inputs:
       kod: { type: string, required: true }
@@ -14,6 +15,7 @@ on:
       kraj: { type: string, required: true }
       sasiedzi: { type: string, required: true }
       lista: { type: boolean, default: false }
+      bez_warstw: { type: string, default: '' }
 permissions: { contents: write }
 jobs:
   build:
@@ -67,7 +69,7 @@ jobs:
         working-directory: /mnt/w
         run: |
           curl -sSL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
-          java -Xmx10g -jar planetiler.jar --osm-path=slim.osm.pbf --download --download-dir=/mnt/w/src --output=mapa.pmtiles --force --tmpdir=/mnt/tmp --compress-temp
+          java -Xmx10g -jar planetiler.jar --osm-path=slim.osm.pbf --download --download-dir=/mnt/w/src --output=mapa.pmtiles --force ${{ inputs.bez_warstw != '' && format('--exclude-layers={0}', inputs.bez_warstw) || '' }} --tmpdir=/mnt/tmp --compress-temp
           rm -rf src /mnt/tmp/*
           POLY_KRAJU=kraj.poly python3 $GITHUB_WORKSPACE/tools/pakuj_mape.py mapa.pmtiles ${{ inputs.kod }}-mapa.mobk "$(python3 -c "import json;d=json.load(open('bufor.poly.json'));d['kraj']='${{ inputs.kod }}';print(json.dumps(d))")"
           xz -9 -T0 ${{ inputs.kod }}-mapa.mobk
