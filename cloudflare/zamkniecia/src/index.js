@@ -1,6 +1,7 @@
 import { PRYWATNOSC } from './prywatnosc.js';
 import { zglosz, ocen, lista as zgLista } from './zgloszenia.js';
-import { zglosz as fkZglosz, lista as fkLista } from './falszywe.js';
+import { zglosz as fkZglosz, lista as fkLista, zaufany } from './falszywe.js';
+import { weryfikuj as subWeryfikuj, wymagajSesji, platnosciWlaczone } from './subskrypcja.js';
 // Skrzydlata Navi: serwer pośredniczący do TomToma (klucz ukryty) + kod źródeł zamknięć (używany w teście).
 // GET /zamkniecia.json -> {"v": czas, "z": [...]}   (format jak tools/utrudnienia.py)
 // GET /stan            -> stan każdego źródła (kiedy ostatnio się udało, ile pozycji, błąd)
@@ -21,12 +22,13 @@ export default {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
     if (u.pathname === '/prywatnosc' || u.pathname === '/privacy') return new Response(PRYWATNOSC, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'max-age=3600' } });
-    if (u.pathname === '/trasa') { const z = await bramka(req, env, 'trasa', ['trasy'], 300); if (z) return z; ctx.waitUntil(zuzycie(env, 'trasy')); return trasaTomTom(u, env); }
-    if (u.pathname === '/korki') { const z = await bramka(req, env, 'korki', ['trasy'], 450); if (z) return z; ctx.waitUntil(zuzycie(env, 'trasy')); return korkiTomTom(req, u, env); }
-    if (u.pathname === '/szukaj') { const z = await bramka(req, env, 'szukaj', ['szukaj', 'geokod'], 750); if (z) return z; return szukajTomTom(u, env, ctx); }
+    if (u.pathname === '/subskrypcja/weryfikuj' && req.method === 'POST') return subWeryfikuj(req, env, zaufany);
+    if (u.pathname === '/trasa') { const z = (await wymagajSesji(req, env)) || await bramka(req, env, 'trasa', ['trasy'], 300); if (z) return z; ctx.waitUntil(zuzycie(env, 'trasy')); return trasaTomTom(u, env); }
+    if (u.pathname === '/korki') { const z = (await wymagajSesji(req, env)) || await bramka(req, env, 'korki', ['trasy'], 450); if (z) return z; ctx.waitUntil(zuzycie(env, 'trasy')); return korkiTomTom(req, u, env); }
+    if (u.pathname === '/szukaj') { const z = (await wymagajSesji(req, env)) || await bramka(req, env, 'szukaj', ['szukaj', 'geokod'], 750); if (z) return z; return szukajTomTom(u, env, ctx); }
     if (u.pathname === '/pogoda') return pogoda(u, ctx);
     // Ustawienia aplikacji zmieniane z serwera (bez nowej wersji): co ile minut korki itd.
-    if (u.pathname === '/konfig') return new Response(JSON.stringify(KONFIG), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' } });
+    if (u.pathname === '/konfig') return new Response(JSON.stringify({ ...KONFIG, platnosci: platnosciWlaczone(env) }), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' } });
     if (u.pathname === '/stan') return new Response(JSON.stringify({ ok: true, tomtom: !!env.TOMTOM_KEY, zuzycie: await zuzycieStan(env) }), { headers: { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' } });
     // Pośrednicy do darmowych usług OSM (z pamięcią podręczną i identyfikacją aplikacji, zamiast zapytań z każdego telefonu osobno)
     if (u.pathname === '/photon') return osmPosrednik(req, 'https://photon.komoot.io/api/' + u.search, 3600, 'osm', 1500);

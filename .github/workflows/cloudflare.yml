@@ -16,7 +16,9 @@ jobs:
       - name: Test źródeł (jak na serwerze)
         working-directory: cloudflare/zamkniecia
         env: { TOMTOM_KEY: '${{ secrets.TOMTOM_KEY }}' }
-        run: node test.mjs
+        run: |
+          node test.mjs
+          node test-sub.mjs
   wdroz:
     needs: test
     runs-on: ubuntu-latest
@@ -24,6 +26,10 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       TOMTOM_KEY: ${{ secrets.TOMTOM_KEY }}
+      GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+      SESJA_KLUCZ: ${{ secrets.SESJA_KLUCZ }}
+      PLATNOSCI: ${{ secrets.PLATNOSCI }}
+      ADMIN_IDS: ${{ secrets.ADMIN_IDS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,6 +61,14 @@ jobs:
         working-directory: cloudflare/zamkniecia
         run: |
           if [ -n "$TOMTOM_KEY" ]; then printf '%s' "$TOMTOM_KEY" | npx -y wrangler@3 secret put TOMTOM_KEY; else echo "Brak TOMTOM_KEY: /trasa nie będzie działać"; fi
+      - name: Sekrety subskrypcji i właściciela (tylko te, które są w GitHubie)
+        if: steps.k.outputs.jest == '1'
+        working-directory: cloudflare/zamkniecia
+        run: |
+          for N in GOOGLE_SA_JSON SESJA_KLUCZ PLATNOSCI ADMIN_IDS; do
+            V="${!N}"
+            if [ -n "$V" ]; then printf '%s' "$V" | npx -y wrangler@3 secret put $N >/dev/null && echo "Sekret $N ustawiony"; else echo "Brak $N w GitHubie: zostaje to, co jest w Cloudflare"; fi
+          done
       - name: Sprawdzenie
         if: steps.k.outputs.jest == '1'
         continue-on-error: true
