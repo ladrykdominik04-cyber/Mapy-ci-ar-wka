@@ -39,12 +39,12 @@ export const PRYWATNOSC = `<!DOCTYPE html><html lang="pl"><head><meta charset="u
 <h2>Twoje prawa</h2>
 <p>Masz prawo do informacji, dostępu, sprostowania i usunięcia danych oraz skargi do Prezesa Urzędu Ochrony Danych Osobowych. Ponieważ nie przechowujemy danych powiązanych z Twoją osobą, większość danych usuniesz sam, czyszcząc dane aplikacji.</p>
 <h2>Kontakt</h2>
-<p>Administrator: Dominik Ladryk. Kontakt: adres e-mail dewelopera podany na stronie aplikacji w Google Play.</p>
+<p>Administrator: Dominik Ladryk. Kontakt: <a href="mailto:ladryk.dominik04@gmail.com">ladryk.dominik04@gmail.com</a> (ten sam adres jest podany na stronie aplikacji w Google Play).</p>
 <div class="en"><h1>Privacy policy — Skrzydlata Navi (English)</h1>
 <p>Skrzydlata Navi is a truck navigation app. No account, no ads, no sale of data.</p>
 <p><b>Data processed:</b> GPS location (on the device; coordinates of start, destination, stops and current position are sent to our server when you calculate a route, check traffic, weather or search), vehicle parameters (weight, height, width, length, axle load, ADR), search text, and a random installation ID used only for rate limiting.</p>
 <p><b>Recipients:</b> TomTom (routing, traffic, search), MET Norway (weather, coordinates only), Cloudflare (server provider), OpenStreetMap services (Nominatim, Photon, Overpass), GitHub and jsDelivr (map packs) and OpenFreeMap (address search, map tiles, restriction checks — coordinates or search text sent directly from the phone), GitHub (map downloads).</p>
 <p><b>Subscriptions:</b> payments are handled by Google Play only; we never see card data. The server checks the purchase token with Google and issues a short session tied to the random installation ID; the token is not stored. <b>OpenStreetMap notes:</b> when two different devices report a new or non-existent speed camera, an anonymous public note (coordinates only) is posted to OpenStreetMap.</p>
 <p><b>Retention:</b> the server does not store routes or positions; the request counter expires after 2 days, weather cache after 1 hour. Favourites, settings, maps and logs stay on your phone only.</p>
-<p><b>Contact:</b> Dominik Ladryk, via the developer e-mail shown on the Google Play listing.</p></div>
+<p><b>Contact:</b> Dominik Ladryk, <a href="mailto:ladryk.dominik04@gmail.com">ladryk.dominik04@gmail.com</a> (same address as on the Google Play listing).</p></div>
 </body></html>`;
