@@ -354,10 +354,17 @@ export async function trasaTomTom(u, env) {
   const d = (u.searchParams.get('d') || 'anon').replace(/[^\w-]/g, '').slice(0, 40);
   if (!(await policz('lim:' + new Date().toISOString().slice(0, 10) + ':' + d, LIMIT_DZIENNY))) return blad(429, 'limit dzienny');
   const par = parametryAuta(u, env);
-  const url = 'https://api.tomtom.com/routing/1/calculateRoute/' + p.map(x => x[0].toFixed(6) + ',' + x[1].toFixed(6)).join(':') + '/json?' + par;
+  const zPasami = u.searchParams.get('g') === '1';
+  const budujUrl = pr => 'https://api.tomtom.com/routing/1/calculateRoute/' + p.map(x => x[0].toFixed(6) + ',' + x[1].toFixed(6)).join(':') + '/json?' + pr;
   const t0 = Date.now();
   let j;
-  try { const r = await fetch(url); j = await r.json(); if (!r.ok) return blad(502, (j.detailedError && j.detailedError.message) || ('HTTP ' + r.status)); }
+  try {
+    let r, pr = par;
+    if (zPasami) { pr = new URLSearchParams(par); pr.append('sectionType', 'lanes'); }
+    r = await fetch(budujUrl(pr)); j = await r.json();
+    if (!r.ok && zPasami) { r = await fetch(budujUrl(par)); j = await r.json(); }  // klucz bez pasów ruchu: liczymy bez nich
+    if (!r.ok) return blad(502, (j.detailedError && j.detailedError.message) || ('HTTP ' + r.status));
+  }
   catch (e) { return blad(502, String(e.message || e)); }
   const tr = j.routes && j.routes[0];
   if (!tr) return blad(502, 'brak trasy');
@@ -384,9 +391,11 @@ function wskazowkiTT(tr) {
   const sek = t => (tr.sections || []).filter(sc => sc.sectionType === t);
   const mw = sek('MOTORWAY').map(sc => [ix(sc.startPointIndex), ix(sc.endPointIndex)]);
   const sl = sek('SPEED_LIMIT').filter(sc => sc.maxSpeedLimitInKmh > 0).map(sc => [ix(sc.startPointIndex), ix(sc.endPointIndex), sc.maxSpeedLimitInKmh]);
+  // pasy ruchu: odcinki kończące się przy manewrze (kierunki pasów + zalecane)
+  const ln = sek('LANES').map(sc => ({ e: ix(sc.endPointIndex), l: (sc.lanes || []).map(x => ({ d: x.directions || [], f: x.follow || '' })) })).filter(x => x.l.length > 1);
   const ur = sek('URBAN').map(sc => [ix(sc.startPointIndex), ix(sc.endPointIndex)]);
   const kr = sek('COUNTRY').map(sc => [ix(sc.startPointIndex), ix(sc.endPointIndex), sc.countryCode || '']);
-  return { pts, man, mw, sl, ur, kr };
+  return { pts, man, mw, sl, ur, kr, ln };
 }
 
 function punktyTT(tr) {
