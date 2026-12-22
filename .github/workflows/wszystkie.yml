@@ -17,7 +17,9 @@ jobs:
         run: |
           python3 -c "
           import json; t='${{ inputs.tylko }}'.split(); k=json.load(open('tools/kraje-lista.json'))
-          k=[x for x in k if not t or x['kod'] in t]; print('kraje='+json.dumps(k,ensure_ascii=False))" >> $GITHUB_OUTPUT
+          k=[x for x in k if not t or x['kod'] in t]
+          ml='fo mc li ad mt cy lu is xk me mk al ba md si lv ee sk hr lt at cz ch be nl dk ie hu rs bg gr pt fi by ro se no ua gb tr pl it es de fr'.split()
+          k.sort(key=lambda x: ml.index(x['kod']) if x['kod'] in ml else 99); print('kraje='+json.dumps(k,ensure_ascii=False))" >> $GITHUB_OUTPUT
   kraj:
     needs: lista
     strategy:
@@ -25,7 +27,7 @@ jobs:
       max-parallel: 4   # łagodniej dla Geofabrik (każdy kraj pobiera 2 pliki naraz)
       matrix: { k: '${{ fromJSON(needs.lista.outputs.kraje) }}' }
     uses: ./.github/workflows/kraj.yml
-    with: { kod: '${{ matrix.k.kod }}', nazwa: '${{ matrix.k.nazwa }}', kraj: '${{ matrix.k.kraj }}', sasiedzi: '${{ matrix.k.sasiedzi }}', lista: false }
+    with: { kod: '${{ matrix.k.kod }}', nazwa: '${{ matrix.k.nazwa }}', kraj: '${{ matrix.k.kraj }}', sasiedzi: '${{ matrix.k.sasiedzi }}', lista: false, bez_warstw: 'poi,housenumber,mountain_peak,aerodrome_label' }
   zapisz:
     needs: kraj
     if: always()
