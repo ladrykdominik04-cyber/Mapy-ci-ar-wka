@@ -280,7 +280,7 @@
  {
   "kod": "cy",
   "nazwa": "Cypr",
-  "v": "2026-12-22",
+  "v": "2026-12-25",
   "core": [
    31.9524,
    34.2337,
@@ -295,18 +295,18 @@
   ],
   "mapa": {
    "plik": "cy-mapa",
-   "url": "cy-mapa-2026-12-22.mobk.xz",
-   "dl": 16160316
+   "url": "cy-mapa-2026-12-25.mobk.xz",
+   "dl": 16161628
   },
   "trasy": {
    "plik": "cy-trasy",
-   "url": "cy-trasy-2026-12-22.tar.xz",
-   "dl": 16859360
+   "url": "cy-trasy-2026-12-25.tar.xz",
+   "dl": 16853180
   },
   "poi": {
    "plik": "cy-poi",
-   "url": "cy-poi-2026-12-22.tar.xz",
-   "dl": 1015024
+   "url": "cy-poi-2026-12-25.tar.xz",
+   "dl": 1015280
   }
  },
  {
@@ -632,7 +632,7 @@
  {
   "kod": "is",
   "nazwa": "Islandia",
-  "v": "2026-12-22",
+  "v": "2026-12-25",
   "core": [
    -25.7,
    62.8455,
@@ -647,24 +647,24 @@
   ],
   "mapa": {
    "plik": "is-mapa",
-   "url": "is-mapa-2026-12-22.mobk.xz",
-   "dl": 95085848
+   "url": "is-mapa-2026-12-25.mobk.xz",
+   "dl": 95105712
   },
   "trasy": {
    "plik": "is-trasy",
-   "url": "is-trasy-2026-12-22.tar.xz",
-   "dl": 9728432
+   "url": "is-trasy-2026-12-25.tar.xz",
+   "dl": 9730472
   },
   "poi": {
    "plik": "is-poi",
-   "url": "is-poi-2026-12-22.tar.xz",
-   "dl": 1174220
+   "url": "is-poi-2026-12-25.tar.xz",
+   "dl": 1175096
   }
  },
  {
   "kod": "xk",
   "nazwa": "Kosowo",
-  "v": "2026-12-22",
+  "v": "2026-12-25",
   "core": [
    20.0136,
    41.8541,
@@ -679,24 +679,24 @@
   ],
   "mapa": {
    "plik": "xk-mapa",
-   "url": "xk-mapa-2026-12-22.mobk.xz",
-   "dl": 22670788
+   "url": "xk-mapa-2026-12-25.mobk.xz",
+   "dl": 22671512
   },
   "trasy": {
    "plik": "xk-trasy",
-   "url": "xk-trasy-2026-12-22.tar.xz",
-   "dl": 23671524
+   "url": "xk-trasy-2026-12-25.tar.xz",
+   "dl": 23670600
   },
   "poi": {
    "plik": "xk-poi",
-   "url": "xk-poi-2026-12-22.tar.xz",
-   "dl": 4229100
+   "url": "xk-poi-2026-12-25.tar.xz",
+   "dl": 4231496
   }
  },
  {
   "kod": "li",
   "nazwa": "Liechtenstein",
-  "v": "2026-12-22",
+  "v": "2026-12-25",
   "core": [
    9.4711,
    47.0477,
@@ -711,18 +711,18 @@
   ],
   "mapa": {
    "plik": "li-mapa",
-   "url": "li-mapa-2026-12-22.mobk.xz",
-   "dl": 4420824
+   "url": "li-mapa-2026-12-25.mobk.xz",
+   "dl": 4422116
   },
   "trasy": {
    "plik": "li-trasy",
-   "url": "li-trasy-2026-12-22.tar.xz",
-   "dl": 15151136
+   "url": "li-trasy-2026-12-25.tar.xz",
+   "dl": 15165992
   },
   "poi": {
    "plik": "li-poi",
-   "url": "li-poi-2026-12-22.tar.xz",
-   "dl": 2762132
+   "url": "li-poi-2026-12-25.tar.xz",
+   "dl": 2762316
   }
  },
  {
@@ -1432,7 +1432,7 @@
  {
   "kod": "fo",
   "nazwa": "Wyspy Owcze",
-  "v": "2026-12-22",
+  "v": "2026-12-25",
   "core": [
    -8.6902,
    60.8663,
@@ -1447,18 +1447,18 @@
   ],
   "mapa": {
    "plik": "fo-mapa",
-   "url": "fo-mapa-2026-12-22.mobk.xz",
-   "dl": 6346692
+   "url": "fo-mapa-2026-12-25.mobk.xz",
+   "dl": 6348876
   },
   "trasy": {
    "plik": "fo-trasy",
-   "url": "fo-trasy-2026-12-22.tar.xz",
-   "dl": 1495164
+   "url": "fo-trasy-2026-12-25.tar.xz",
+   "dl": 1495800
   },
   "poi": {
    "plik": "fo-poi",
-   "url": "fo-poi-2026-12-22.tar.xz",
-   "dl": 263356
+   "url": "fo-poi-2026-12-25.tar.xz",
+   "dl": 263408
   }
  }
 ]
