@@ -20,9 +20,17 @@ jobs:
           runs=json.loads(gh(f'repos/{repo}/actions/workflows/wszystkie.yml/runs?per_page=12'))['workflow_runs']
           now=dt.datetime.now(dt.timezone.utc)
           ts=lambda r: dt.datetime.fromisoformat(r['created_at'].replace('Z','+00:00'))
-          rec=[r for r in runs if r['event']=='workflow_dispatch' and (now-ts(r)).total_seconds()<60*3600]
-          if not rec: print('brak świeżych przebiegów'); raise SystemExit
-          if any(r['status']!='completed' for r in rec): print('przebieg trwa'); raise SystemExit
+          runs=sorted([r for r in runs if r['event']=='workflow_dispatch'],key=ts,reverse=True)
+          if not runs: print('brak przebiegów'); raise SystemExit
+          last=runs[0]
+          if last['status']!='completed': print('przebieg trwa'); raise SystemExit
+          if last['conclusion']!='failure': print('ostatni przebieg nie zakończył się błędem ('+str(last['conclusion'])+') – nic do ponawiania'); raise SystemExit
+          if (now-ts(last)).total_seconds()>48*3600: print('zbyt stare'); raise SystemExit
+          # łańcuch ponowień: kolejne przebiegi rozdzielone < 20 h
+          rec=[last]
+          for r in runs[1:]:
+              if (ts(rec[-1])-ts(r)).total_seconds()<20*3600: rec.append(r)
+              else: break
           start=min(ts(r) for r in rec); day=start.strftime('%Y-%m-%d')
           if len(rec)>5: print('limit ponowień'); raise SystemExit
           lista=[x['kod'] for x in json.load(open('tools/kraje-lista.json'))]
