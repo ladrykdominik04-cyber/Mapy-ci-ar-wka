@@ -72,7 +72,14 @@ def at(d):
     if wd(d)==6: r.append((0,22*H,"niedziela","",0))
     if d in at_sw and wd(d)!=6: r.append((0,22*H,AN.get(d,"święto"),"",1))
     return r
-kraj("AT","Austria","ok",">7,5 t; ciężarówka z przyczepą gdy ciężarówka lub przyczepa >3,5 t","WKO / StVO §42, KFG","Sobota od 15 do 24, niedziele i święta 0–22 na wszystkich drogach. Dodatkowo zakaz nocny 22–5 (nie-cichych pojazdów).",at,"Tyrol (A12/A13/A14), Salzburg, Karyntia mają osobne kalendarze zakazów (lato, szczyty) oraz dozowanie na Brennerze — sprawdź przed jazdą.")
+TY_DOS=[(1,7),(1,11),(1,18),(1,25),(2,1),(2,8),(2,15),(2,22),(3,1),(3,8),(3,15),(5,3),(5,7),(5,18),(5,19),(5,20),(5,24),(5,28),(5,31),(6,3),(7,5),(7,12),(7,19),(7,26),(9,6),(9,13),(9,20),(9,27),(10,5),(10,25),(10,27),(11,2),(11,10),(11,17),(11,24),(12,9)]
+TY_SET={D(ROK,m,dd) for m,dd in TY_DOS} if ROK==2027 else set()
+_at0=at
+def at(d):
+    r=_at0(d)
+    if d in TY_SET: r.append((5*H,9*H+30,"Tyrol: dozowanie Lkw (Kufstein-Nord)","od 5:00, średnio ok. 4,5 h (koniec zmienny); dotyczy też Brennera",1))
+    return r
+kraj("AT","Austria","ok",">7,5 t; ciężarówka z przyczepą gdy ciężarówka lub przyczepa >3,5 t","WKO / StVO §42, KFG","Sobota od 15 do 24, niedziele i święta 0–22 na wszystkich drogach. Dodatkowo zakaz nocny 22–5 (nie-cichych pojazdów).",at,"Tyrol (A12/A13/A14), Salzburg, Karyntia mają osobne kalendarze zakazów (lato, szczyty). Dozowanie Lkw w Tyrolu 2027: 36 dni (Land Tirol, 12.2026) — ujęte w kalendarzu; Luegbrücke A13 >7,5 t: 30 dni (kier. północ) i 36 dni (kier. południe) — sprawdź przed jazdą.")
 
 # --- Polska
 szk_koniec=D(ROK,6,25); szk_start=D(ROK,9,1)  # koniec roku szkolnego 2026/27, start 2027/28
@@ -161,14 +168,34 @@ def ch(d):
     return r
 kraj("CH","Szwajcaria","ok",">3,5 t (ciągniki siodłowe >5 t)","VRV art. 91–92; ASTRA","Niedziele i święta całą dobę. Zakaz nocny codziennie 22–5.",ch,"Zakaz nocny 22:00–5:00 obowiązuje każdej nocy. Święta kantonalne różnią się.")
 
-# --- Włochy (wstępnie: dekret MIT na 2027 jeszcze nie wydany)
-it_sw={D(ROK,1,1):"Nowy Rok",D(ROK,1,6):"Trzech Króli",W:"Wielkanoc",SW['wn']:"Poniedziałek Wielkanocny",D(ROK,4,25):"Dzień Wyzwolenia",D(ROK,5,1):"Święto Pracy",D(ROK,6,2):"Dzień Republiki",D(ROK,8,15):"Ferragosto",D(ROK,11,1):"Wszystkich Świętych",D(ROK,12,8):"Niepokalane Poczęcie",D(ROK,12,25):"Boże Narodzenie",D(ROK,12,26):"Św. Szczepana"}
+# --- Włochy (dekret MIT nr 282 z 11.12.2026; wchodzi w życie po publikacji w Gazzetta Ufficiale)
+IT_DEK=ROK==2027
+def _it_tab():
+    t={}
+    def add(m,days,a,b,why):
+        for dd in days: t[D(ROK,m,dd)]=(a*H,b*H,why)
+    N="niedziela"
+    add(1,[3,10,17,24,31],9,22,N); add(1,[1],9,22,"Nowy Rok"); add(1,[6],9,22,"Trzech Króli")
+    add(2,[7,14,21,28],9,22,N)
+    add(3,[7,14,21],9,22,N); add(3,[26],14,22,"Wielki Piątek"); add(3,[27],9,16,"Wielka Sobota")
+    add(3,[28],9,22,"Wielkanoc"); add(3,[29],9,22,"Poniedziałek Wielkanocny"); add(3,[30],9,14,"Wtorek po Wielkanocy")
+    add(4,[4,11,18,25],9,22,N)
+    add(5,[1],9,22,"Święto Pracy"); add(5,[2,9,16,23,30],9,22,N); add(5,[29],9,14,"sobota")
+    add(6,[2],7,22,"Dzień Republiki"); add(6,[6,13,20,27],7,22,N)
+    add(7,[4,11,18,25],7,22,N); add(7,[10],8,14,"sobota (lato)"); add(7,[17,24,31],8,16,"sobota (lato)"); add(7,[23,30],16,22,"piątek (lato)")
+    add(8,[1,8,15,22,29],7,22,N); add(8,[7,14],8,22,"sobota (lato)"); add(8,[21,28],8,16,"sobota (lato)"); add(8,[6,13],16,22,"piątek (lato)")
+    add(9,[5,12,19,26],7,22,N)
+    add(10,[3,10,17,24,31],9,22,N); add(10,[2,30],9,14,"sobota"); add(10,[4],9,22,"poniedziałek (most)")
+    add(11,[1],9,22,"Wszystkich Świętych"); add(11,[7,14,21,28],9,22,N)
+    add(12,[5,12,19,26],9,22,N); add(12,[4],9,14,"sobota"); add(12,[8],9,22,"Niepokalane Poczęcie"); add(12,[23],16,22,"czwartek przed świętami"); add(12,[25],9,22,"Boże Narodzenie")
+    return t
+IT_TAB=_it_tab()
 def it(d):
-    r=[]; lato=D(ROK,6,1)<=d<=D(ROK,9,30)
-    if wd(d)==6 or d in it_sw: r.append(((7 if lato else 9)*H,22*H,"niedziela" if wd(d)==6 else it_sw[d],"WSTĘPNIE – czekamy na dekret MIT na "+str(ROK),0 if wd(d)==6 else 1))
-    if D(ROK,7,1)<=d<=D(ROK,8,31) and wd(d)==5: r.append((8*H,16*H,"lato (sobota)","WSTĘPNIE – czekamy na dekret MIT na "+str(ROK),1))
-    return r
-kraj("IT","Włochy","wstepnie",">7,5 t (poza terenem zabudowanym)","MIT – roczny dekret o zakazach (na 2027 jeszcze nie opublikowany)","Zasada: niedziele i święta (zimą 9–22, latem 7–22), w lipcu–sierpniu także soboty 8–16. Dokładny kalendarz 2027 wychodzi pod koniec grudnia.",it,"Pokazujemy układ szacunkowy z zasad ogólnych. Po publikacji dekretu MIT zaktualizujemy dokładne dni i godziny (dodatkowe dni szczytowe latem).")
+    if d in IT_TAB:
+        a,b,why=IT_TAB[d]
+        return [(a,b,why,"dekret MIT nr 282/2026; po publikacji w Gazzetta Ufficiale",0 if why=="niedziela" else 1)]
+    return []
+kraj("IT","Włochy","ok",">7,5 t (poza terenem zabudowanym)","MIT – dekret nr 282 z 11.12.2026 (81 dni zakazu)","Niedziele i święta 9–22 (czerwiec–wrzesień od 7), lato: wybrane soboty i piątki, Wielkanoc, mosty. ADR kl. 1 i 7 (22.05–5.09): dodatkowo soboty 8–24, niedziele 0–24.",it,"Dane z dekretu MIT nr 282; wejście w życie po publikacji w Gazzetta Ufficiale (do potwierdzenia). Pełny tekst: uominietrasporti.it / mit.gov.it.")
 
 # --- Francja (wstępnie: dodatkowe soboty letnie i zimowe w arrêté na 2027 jeszcze nie ma)
 fr_sw=[D(ROK,1,1),SW['wn'],D(ROK,5,1),D(ROK,5,8),SW['wniebo'],SW['zsn'],D(ROK,7,14),D(ROK,8,15),D(ROK,11,1),D(ROK,11,11),D(ROK,12,25)]
