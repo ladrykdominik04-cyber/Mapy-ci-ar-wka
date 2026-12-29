@@ -3,12 +3,12 @@ export const PRYWATNOSC = `<!DOCTYPE html><html lang="pl"><head><meta charset="u
 <title>Skrzydlata Navi — polityka prywatności</title>
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:24px 18px;color:#1b2333}h1{font-size:26px}h2{font-size:19px;margin-top:28px}li{margin:4px 0}.en{border-top:1px solid #ccd;margin-top:40px;padding-top:10px}small{color:#667}</style></head><body>
 <h1>Polityka prywatności — Skrzydlata Navi</h1>
-<p><small>Obowiązuje od 22 grudnia 2026 r.</small></p>
+<p><small>Obowiązuje od 29 grudnia 2026 r.</small></p>
 <p>Skrzydlata Navi to nawigacja dla samochodów ciężarowych. Aplikacja nie wymaga zakładania konta, nie wyświetla reklam i nie sprzedaje żadnych danych.</p>
 <h2>Jakie dane są przetwarzane</h2>
 <ul>
 <li><b>Lokalizacja (GPS)</b> — używana na telefonie do pokazywania pozycji, prowadzenia i ostrzeżeń. Gdy wyznaczasz trasę lub sprawdzasz korki, pogodę albo szukasz miejsca, na nasz serwer wysyłane są współrzędne startu, celu i przystanków oraz bieżąca pozycja.</li>
-<li><b>Parametry pojazdu</b> — masa, wysokość, szerokość, długość, nacisk na oś, ADR. Wysyłane razem z zapytaniem o trasę, żeby trasa uwzględniała ograniczenia.</li>
+<li><b>Parametry pojazdu</b> — masa, wysokość, szerokość, długość, ADR. Wysyłane razem z zapytaniem o trasę, żeby trasa uwzględniała ograniczenia.</li>
 <li><b>Wpisywane wyszukiwania</b> — tekst wyszukiwania adresu lub miejsca.</li>
 <li><b>Losowy identyfikator instalacji</b> — tworzony na telefonie, nie jest powiązany z Twoją osobą. Służy do ograniczania liczby zapytań (ochrona przed nadużyciami) oraz do anonimowych statystyk zużycia.</li>
 <li><b>Zgłoszenia kierowców</b> — gdy sam dotkniesz przycisku zgłoszenia (fotoradar, policja, kontrola, wypadek, przeszkoda), na serwer wysyłany jest rodzaj zgłoszenia, współrzędne miejsca, kierunek jazdy, czas oraz skrócony losowy identyfikator instalacji. Zgłoszenie jest pokazywane innym kierowcom dopiero po potwierdzeniu przez drugie urządzenie. Nie zapisujemy tras ani historii zgłoszeń powiązanej z osobą. Zgłoszenia o stałych fotoradarach przechowujemy do 6 miesięcy, o mobilnych i zdarzeniach drogowych od 2 do 3 godzin.</li>
@@ -42,7 +42,7 @@ export const PRYWATNOSC = `<!DOCTYPE html><html lang="pl"><head><meta charset="u
 <p>Administrator: Dominik Ladryk. Kontakt: <a href="mailto:ladryk.dominik04@gmail.com">ladryk.dominik04@gmail.com</a> (ten sam adres jest podany na stronie aplikacji w Google Play).</p>
 <div class="en"><h1>Privacy policy — Skrzydlata Navi (English)</h1>
 <p>Skrzydlata Navi is a truck navigation app. No account, no ads, no sale of data.</p>
-<p><b>Data processed:</b> GPS location (on the device; coordinates of start, destination, stops and current position are sent to our server when you calculate a route, check traffic, weather or search), vehicle parameters (weight, height, width, length, axle load, ADR), search text, and a random installation ID used only for rate limiting.</p>
+<p><b>Data processed:</b> GPS location (on the device; coordinates of start, destination, stops and current position are sent to our server when you calculate a route, check traffic, weather or search), vehicle parameters (weight, height, width, length, ADR), search text, and a random installation ID used only for rate limiting.</p>
 <p><b>Recipients:</b> TomTom (routing, traffic, search), MET Norway (weather, coordinates only), Cloudflare (server provider), OpenStreetMap services (Nominatim, Photon, Overpass), GitHub and jsDelivr (map packs) and OpenFreeMap (address search, map tiles, restriction checks — coordinates or search text sent directly from the phone), GitHub (map downloads).</p>
 <p><b>Subscriptions:</b> payments are handled by Google Play only; we never see card data. The server checks the purchase token with Google and issues a short session tied to the random installation ID; the token is not stored. <b>OpenStreetMap notes:</b> when two different devices report a new or non-existent speed camera, an anonymous public note (coordinates only) is posted to OpenStreetMap.</p>
 <p><b>Retention:</b> the server does not store routes or positions; the request counter expires after 2 days, weather cache after 1 hour. Favourites, settings, maps and logs stay on your phone only.</p>

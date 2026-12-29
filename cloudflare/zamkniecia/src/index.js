@@ -1,4 +1,5 @@
 import { PRYWATNOSC } from './prywatnosc.js';
+import { REGULAMIN } from './regulamin.js';
 import { zglosz, ocen, lista as zgLista } from './zgloszenia.js';
 import { zglosz as fkZglosz, lista as fkLista, zaufany } from './falszywe.js';
 import { weryfikuj as subWeryfikuj, wymagajSesji, platnosciWlaczone } from './subskrypcja.js';
@@ -22,6 +23,7 @@ export default {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
     if (u.pathname === '/prywatnosc' || u.pathname === '/privacy') return new Response(PRYWATNOSC, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'max-age=3600' } });
+    if (u.pathname === '/regulamin' || u.pathname === '/terms') return new Response(REGULAMIN, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'max-age=3600' } });
     if (u.pathname === '/subskrypcja/weryfikuj' && req.method === 'POST') return subWeryfikuj(req, env, zaufany);
     if (u.pathname === '/trasa') { const z = (await wymagajSesji(req, env)) || await bramka(req, env, 'trasa', ['trasy'], 300); if (z) return z; ctx.waitUntil(zuzycie(env, 'trasy')); return trasaTomTom(u, env); }
     if (u.pathname === '/korki') { const z = (await wymagajSesji(req, env)) || await bramka(req, env, 'korki', ['trasy'], 450); if (z) return z; ctx.waitUntil(zuzycie(env, 'trasy')); return korkiTomTom(req, u, env); }
