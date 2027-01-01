@@ -24,7 +24,7 @@
  {
   "kod": "al",
   "nazwa": "Albania",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    18.8965,
    39.6274,
@@ -39,24 +39,24 @@
   ],
   "mapa": {
    "plik": "al-mapa",
-   "url": "al-mapa-2026-12-22.mobk.xz",
-   "dl": 34949884
+   "url": "al-mapa-2027-01-01.mobk.xz",
+   "dl": 35036420
   },
   "trasy": {
    "plik": "al-trasy",
-   "url": "al-trasy-2026-12-22.tar.xz",
-   "dl": 33047384
+   "url": "al-trasy-2027-01-01.tar.xz",
+   "dl": 33042616
   },
   "poi": {
    "plik": "al-poi",
-   "url": "al-poi-2026-12-22.tar.xz",
-   "dl": 1785416
+   "url": "al-poi-2027-01-01.tar.xz",
+   "dl": 1792516
   }
  },
  {
   "kod": "ad",
   "nazwa": "Andora",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    1.4124,
    42.4276,
@@ -71,24 +71,24 @@
   ],
   "mapa": {
    "plik": "ad-mapa",
-   "url": "ad-mapa-2026-12-22.mobk.xz",
-   "dl": 3405364
+   "url": "ad-mapa-2027-01-01.mobk.xz",
+   "dl": 3405556
   },
   "trasy": {
    "plik": "ad-trasy",
-   "url": "ad-trasy-2026-12-22.tar.xz",
-   "dl": 4643016
+   "url": "ad-trasy-2027-01-01.tar.xz",
+   "dl": 4634536
   },
   "poi": {
    "plik": "ad-poi",
-   "url": "ad-poi-2026-12-22.tar.xz",
-   "dl": 297516
+   "url": "ad-poi-2027-01-01.tar.xz",
+   "dl": 297000
   }
  },
  {
   "kod": "at",
   "nazwa": "Austria",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    9.5268,
    46.3698,
@@ -103,18 +103,18 @@
   ],
   "mapa": {
    "plik": "at-mapa",
-   "url": "at-mapa-2026-12-22.mobk.xz",
-   "dl": 319782768
+   "url": "at-mapa-2027-01-01.mobk.xz",
+   "dl": 319906696
   },
   "trasy": {
    "plik": "at-trasy",
-   "url": "at-trasy-2026-12-22.tar.xz",
-   "dl": 291919320
+   "url": "at-trasy-2027-01-01.tar.xz",
+   "dl": 292113056
   },
   "poi": {
    "plik": "at-poi",
-   "url": "at-poi-2026-12-22.tar.xz",
-   "dl": 46012536
+   "url": "at-poi-2027-01-01.tar.xz",
+   "dl": 46003116
   }
  },
  {
@@ -184,7 +184,7 @@
  {
   "kod": "ba",
   "nazwa": "Bośnia i Hercegowina",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    15.7156,
    42.5524,
@@ -199,24 +199,24 @@
   ],
   "mapa": {
    "plik": "ba-mapa",
-   "url": "ba-mapa-2026-12-22.mobk.xz",
-   "dl": 108130584
+   "url": "ba-mapa-2027-01-01.mobk.xz",
+   "dl": 108234580
   },
   "trasy": {
    "plik": "ba-trasy",
-   "url": "ba-trasy-2026-12-22.tar.xz",
-   "dl": 50714392
+   "url": "ba-trasy-2027-01-01.tar.xz",
+   "dl": 50608612
   },
   "poi": {
    "plik": "ba-poi",
-   "url": "ba-poi-2026-12-22.tar.xz",
-   "dl": 5232696
+   "url": "ba-poi-2027-01-01.tar.xz",
+   "dl": 5236732
   }
  },
  {
   "kod": "bg",
   "nazwa": "Bułgaria",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    22.3487,
    41.2268,
@@ -231,24 +231,24 @@
   ],
   "mapa": {
    "plik": "bg-mapa",
-   "url": "bg-mapa-2026-12-23.mobk.xz",
-   "dl": 116524800
+   "url": "bg-mapa-2027-01-01.mobk.xz",
+   "dl": 117178288
   },
   "trasy": {
    "plik": "bg-trasy",
-   "url": "bg-trasy-2026-12-23.tar.xz",
-   "dl": 82087432
+   "url": "bg-trasy-2027-01-01.tar.xz",
+   "dl": 82090828
   },
   "poi": {
    "plik": "bg-poi",
-   "url": "bg-poi-2026-12-23.tar.xz",
-   "dl": 5376388
+   "url": "bg-poi-2027-01-01.tar.xz",
+   "dl": 5381660
   }
  },
  {
   "kod": "hr",
   "nazwa": "Chorwacja",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    13.0892,
    42.1648,
@@ -263,18 +263,18 @@
   ],
   "mapa": {
    "plik": "hr-mapa",
-   "url": "hr-mapa-2026-12-22.mobk.xz",
-   "dl": 133620024
+   "url": "hr-mapa-2027-01-01.mobk.xz",
+   "dl": 133707012
   },
   "trasy": {
    "plik": "hr-trasy",
-   "url": "hr-trasy-2026-12-22.tar.xz",
-   "dl": 88830520
+   "url": "hr-trasy-2027-01-01.tar.xz",
+   "dl": 88965860
   },
   "poi": {
    "plik": "hr-poi",
-   "url": "hr-poi-2026-12-22.tar.xz",
-   "dl": 9029988
+   "url": "hr-poi-2027-01-01.tar.xz",
+   "dl": 9037896
   }
  },
  {
@@ -312,7 +312,7 @@
  {
   "kod": "me",
   "nazwa": "Czarnogóra",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    18.1728,
    41.6162,
@@ -327,24 +327,24 @@
   ],
   "mapa": {
    "plik": "me-mapa",
-   "url": "me-mapa-2026-12-22.mobk.xz",
-   "dl": 27258864
+   "url": "me-mapa-2027-01-01.mobk.xz",
+   "dl": 27262288
   },
   "trasy": {
    "plik": "me-trasy",
-   "url": "me-trasy-2026-12-22.tar.xz",
-   "dl": 17925540
+   "url": "me-trasy-2027-01-01.tar.xz",
+   "dl": 17924568
   },
   "poi": {
    "plik": "me-poi",
-   "url": "me-poi-2026-12-22.tar.xz",
-   "dl": 1677204
+   "url": "me-poi-2027-01-01.tar.xz",
+   "dl": 1676152
   }
  },
  {
   "kod": "cz",
   "nazwa": "Czechy",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    12.0848,
    48.5429,
@@ -359,24 +359,24 @@
   ],
   "mapa": {
    "plik": "cz-mapa",
-   "url": "cz-mapa-2026-12-22.mobk.xz",
-   "dl": 288508976
+   "url": "cz-mapa-2027-01-01.mobk.xz",
+   "dl": 288787976
   },
   "trasy": {
    "plik": "cz-trasy",
-   "url": "cz-trasy-2026-12-22.tar.xz",
-   "dl": 232032636
+   "url": "cz-trasy-2027-01-01.tar.xz",
+   "dl": 232413528
   },
   "poi": {
    "plik": "cz-poi",
-   "url": "cz-poi-2026-12-22.tar.xz",
-   "dl": 52120272
+   "url": "cz-poi-2027-01-01.tar.xz",
+   "dl": 52208724
   }
  },
  {
   "kod": "dk",
   "nazwa": "Dania",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    7.7011,
    54.4406,
@@ -391,24 +391,24 @@
   ],
   "mapa": {
    "plik": "dk-mapa",
-   "url": "dk-mapa-2026-12-23.mobk.xz",
-   "dl": 135991364
+   "url": "dk-mapa-2027-01-01.mobk.xz",
+   "dl": 136059996
   },
   "trasy": {
    "plik": "dk-trasy",
-   "url": "dk-trasy-2026-12-23.tar.xz",
-   "dl": 107715020
+   "url": "dk-trasy-2027-01-01.tar.xz",
+   "dl": 107854620
   },
   "poi": {
    "plik": "dk-poi",
-   "url": "dk-poi-2026-12-23.tar.xz",
-   "dl": 25314064
+   "url": "dk-poi-2027-01-01.tar.xz",
+   "dl": 25311368
   }
  },
  {
   "kod": "ee",
   "nazwa": "Estonia",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    20.8517,
    57.4976,
@@ -423,18 +423,18 @@
   ],
   "mapa": {
    "plik": "ee-mapa",
-   "url": "ee-mapa-2026-12-23.mobk.xz",
-   "dl": 74937508
+   "url": "ee-mapa-2027-01-01.mobk.xz",
+   "dl": 75167272
   },
   "trasy": {
    "plik": "ee-trasy",
-   "url": "ee-trasy-2026-12-23.tar.xz",
-   "dl": 31123208
+   "url": "ee-trasy-2027-01-01.tar.xz",
+   "dl": 31175068
   },
   "poi": {
    "plik": "ee-poi",
-   "url": "ee-poi-2026-12-23.tar.xz",
-   "dl": 5054220
+   "url": "ee-poi-2027-01-01.tar.xz",
+   "dl": 5055268
   }
  },
  {
@@ -472,7 +472,7 @@
  {
   "kod": "fr",
   "nazwa": "Francja",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    -6.9372,
    41.2387,
@@ -487,24 +487,24 @@
   ],
   "mapa": {
    "plik": "fr-mapa",
-   "url": "fr-mapa-2026-12-23.mobk.xz",
-   "dl": 1458458312
+   "url": "fr-mapa-2027-01-01.mobk.xz",
+   "dl": 1459657968
   },
   "trasy": {
    "plik": "fr-trasy",
-   "url": "fr-trasy-2026-12-23.tar.xz",
-   "dl": 1103201600
+   "url": "fr-trasy-2027-01-01.tar.xz",
+   "dl": 1104353228
   },
   "poi": {
    "plik": "fr-poi",
-   "url": "fr-poi-2026-12-23.tar.xz",
-   "dl": 139843240
+   "url": "fr-poi-2027-01-01.tar.xz",
+   "dl": 140227196
   }
  },
  {
   "kod": "gr",
   "nazwa": "Grecja",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    18.9706,
    34.5911,
@@ -519,18 +519,18 @@
   ],
   "mapa": {
    "plik": "gr-mapa",
-   "url": "gr-mapa-2026-12-23.mobk.xz",
-   "dl": 163651352
+   "url": "gr-mapa-2027-01-01.mobk.xz",
+   "dl": 163829820
   },
   "trasy": {
    "plik": "gr-trasy",
-   "url": "gr-trasy-2026-12-23.tar.xz",
-   "dl": 171840404
+   "url": "gr-trasy-2027-01-01.tar.xz",
+   "dl": 171893904
   },
   "poi": {
    "plik": "gr-poi",
-   "url": "gr-poi-2026-12-23.tar.xz",
-   "dl": 5875148
+   "url": "gr-poi-2027-01-01.tar.xz",
+   "dl": 5887904
   }
  },
  {
@@ -568,7 +568,7 @@
  {
   "kod": "nl",
   "nazwa": "Holandia",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    2.9361,
    50.7475,
@@ -583,24 +583,24 @@
   ],
   "mapa": {
    "plik": "nl-mapa",
-   "url": "nl-mapa-2026-12-23.mobk.xz",
-   "dl": 243040144
+   "url": "nl-mapa-2027-01-01.mobk.xz",
+   "dl": 243123736
   },
   "trasy": {
    "plik": "nl-trasy",
-   "url": "nl-trasy-2026-12-23.tar.xz",
-   "dl": 207812164
+   "url": "nl-trasy-2027-01-01.tar.xz",
+   "dl": 207953652
   },
   "poi": {
    "plik": "nl-poi",
-   "url": "nl-poi-2026-12-23.tar.xz",
-   "dl": 108920004
+   "url": "nl-poi-2027-01-01.tar.xz",
+   "dl": 108955632
   }
  },
  {
   "kod": "ie",
   "nazwa": "Irlandia",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    -14.4022,
    49.6,
@@ -615,24 +615,24 @@
   ],
   "mapa": {
    "plik": "ie-mapa",
-   "url": "ie-mapa-2026-12-23.mobk.xz",
-   "dl": 156611532
+   "url": "ie-mapa-2027-01-01.mobk.xz",
+   "dl": 156774224
   },
   "trasy": {
    "plik": "ie-trasy",
-   "url": "ie-trasy-2026-12-23.tar.xz",
-   "dl": 124405264
+   "url": "ie-trasy-2027-01-01.tar.xz",
+   "dl": 124525112
   },
   "poi": {
    "plik": "ie-poi",
-   "url": "ie-poi-2026-12-23.tar.xz",
-   "dl": 6428512
+   "url": "ie-poi-2027-01-01.tar.xz",
+   "dl": 6443932
   }
  },
  {
   "kod": "is",
   "nazwa": "Islandia",
-  "v": "2026-12-25",
+  "v": "2027-01-01",
   "core": [
    -25.7,
    62.8455,
@@ -647,24 +647,24 @@
   ],
   "mapa": {
    "plik": "is-mapa",
-   "url": "is-mapa-2026-12-25.mobk.xz",
-   "dl": 95105712
+   "url": "is-mapa-2027-01-01.mobk.xz",
+   "dl": 95112532
   },
   "trasy": {
    "plik": "is-trasy",
-   "url": "is-trasy-2026-12-25.tar.xz",
-   "dl": 9730472
+   "url": "is-trasy-2027-01-01.tar.xz",
+   "dl": 9742828
   },
   "poi": {
    "plik": "is-poi",
-   "url": "is-poi-2026-12-25.tar.xz",
-   "dl": 1175096
+   "url": "is-poi-2027-01-01.tar.xz",
+   "dl": 1175824
   }
  },
  {
   "kod": "xk",
   "nazwa": "Kosowo",
-  "v": "2026-12-25",
+  "v": "2027-01-01",
   "core": [
    20.0136,
    41.8541,
@@ -679,24 +679,24 @@
   ],
   "mapa": {
    "plik": "xk-mapa",
-   "url": "xk-mapa-2026-12-25.mobk.xz",
-   "dl": 22671512
+   "url": "xk-mapa-2027-01-01.mobk.xz",
+   "dl": 22684196
   },
   "trasy": {
    "plik": "xk-trasy",
-   "url": "xk-trasy-2026-12-25.tar.xz",
-   "dl": 23670600
+   "url": "xk-trasy-2027-01-01.tar.xz",
+   "dl": 23638028
   },
   "poi": {
    "plik": "xk-poi",
-   "url": "xk-poi-2026-12-25.tar.xz",
-   "dl": 4231496
+   "url": "xk-poi-2027-01-01.tar.xz",
+   "dl": 4229224
   }
  },
  {
   "kod": "li",
   "nazwa": "Liechtenstein",
-  "v": "2026-12-25",
+  "v": "2027-01-01",
   "core": [
    9.4711,
    47.0477,
@@ -711,24 +711,24 @@
   ],
   "mapa": {
    "plik": "li-mapa",
-   "url": "li-mapa-2026-12-25.mobk.xz",
-   "dl": 4422116
+   "url": "li-mapa-2027-01-01.mobk.xz",
+   "dl": 4422468
   },
   "trasy": {
    "plik": "li-trasy",
-   "url": "li-trasy-2026-12-25.tar.xz",
-   "dl": 15165992
+   "url": "li-trasy-2027-01-01.tar.xz",
+   "dl": 15150480
   },
   "poi": {
    "plik": "li-poi",
-   "url": "li-poi-2026-12-25.tar.xz",
-   "dl": 2762316
+   "url": "li-poi-2027-01-01.tar.xz",
+   "dl": 2761392
   }
  },
  {
   "kod": "lt",
   "nazwa": "Litwa",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    20.6186,
    53.8922,
@@ -743,24 +743,24 @@
   ],
   "mapa": {
    "plik": "lt-mapa",
-   "url": "lt-mapa-2026-12-22.mobk.xz",
-   "dl": 146585588
+   "url": "lt-mapa-2027-01-01.mobk.xz",
+   "dl": 146652768
   },
   "trasy": {
    "plik": "lt-trasy",
-   "url": "lt-trasy-2026-12-22.tar.xz",
-   "dl": 61622284
+   "url": "lt-trasy-2027-01-01.tar.xz",
+   "dl": 61729904
   },
   "poi": {
    "plik": "lt-poi",
-   "url": "lt-poi-2026-12-22.tar.xz",
-   "dl": 12086800
+   "url": "lt-poi-2027-01-01.tar.xz",
+   "dl": 12092536
   }
  },
  {
   "kod": "lu",
   "nazwa": "Luksemburg",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    5.733,
    49.4455,
@@ -775,24 +775,24 @@
   ],
   "mapa": {
    "plik": "lu-mapa",
-   "url": "lu-mapa-2026-12-22.mobk.xz",
-   "dl": 21183260
+   "url": "lu-mapa-2027-01-01.mobk.xz",
+   "dl": 21186100
   },
   "trasy": {
    "plik": "lu-trasy",
-   "url": "lu-trasy-2026-12-22.tar.xz",
-   "dl": 26372432
+   "url": "lu-trasy-2027-01-01.tar.xz",
+   "dl": 26293464
   },
   "poi": {
    "plik": "lu-poi",
-   "url": "lu-poi-2026-12-22.tar.xz",
-   "dl": 5049620
+   "url": "lu-poi-2027-01-01.tar.xz",
+   "dl": 5051492
   }
  },
  {
   "kod": "lv",
   "nazwa": "Łotwa",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    19.7335,
    55.6611,
@@ -807,18 +807,18 @@
   ],
   "mapa": {
    "plik": "lv-mapa",
-   "url": "lv-mapa-2026-12-22.mobk.xz",
-   "dl": 102137368
+   "url": "lv-mapa-2027-01-01.mobk.xz",
+   "dl": 102176192
   },
   "trasy": {
    "plik": "lv-trasy",
-   "url": "lv-trasy-2026-12-22.tar.xz",
-   "dl": 46705336
+   "url": "lv-trasy-2027-01-01.tar.xz",
+   "dl": 46659508
   },
   "poi": {
    "plik": "lv-poi",
-   "url": "lv-poi-2026-12-22.tar.xz",
-   "dl": 5912508
+   "url": "lv-poi-2027-01-01.tar.xz",
+   "dl": 5912516
   }
  },
  {
@@ -856,7 +856,7 @@
  {
   "kod": "mt",
   "nazwa": "Malta",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    14.0,
    35.5198,
@@ -871,24 +871,24 @@
   ],
   "mapa": {
    "plik": "mt-mapa",
-   "url": "mt-mapa-2026-12-23.mobk.xz",
-   "dl": 3588736
+   "url": "mt-mapa-2027-01-01.mobk.xz",
+   "dl": 3592924
   },
   "trasy": {
    "plik": "mt-trasy",
-   "url": "mt-trasy-2026-12-23.tar.xz",
-   "dl": 2855108
+   "url": "mt-trasy-2027-01-01.tar.xz",
+   "dl": 2867836
   },
   "poi": {
    "plik": "mt-poi",
-   "url": "mt-poi-2026-12-23.tar.xz",
-   "dl": 318648
+   "url": "mt-poi-2027-01-01.tar.xz",
+   "dl": 321596
   }
  },
  {
   "kod": "md",
   "nazwa": "Mołdawia",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    26.6123,
    45.4616,
@@ -903,24 +903,24 @@
   ],
   "mapa": {
    "plik": "md-mapa",
-   "url": "md-mapa-2026-12-23.mobk.xz",
-   "dl": 44690336
+   "url": "md-mapa-2027-01-01.mobk.xz",
+   "dl": 44709196
   },
   "trasy": {
    "plik": "md-trasy",
-   "url": "md-trasy-2026-12-23.tar.xz",
-   "dl": 40918080
+   "url": "md-trasy-2027-01-01.tar.xz",
+   "dl": 40951236
   },
   "poi": {
    "plik": "md-poi",
-   "url": "md-poi-2026-12-23.tar.xz",
-   "dl": 12126908
+   "url": "md-poi-2027-01-01.tar.xz",
+   "dl": 12128408
   }
  },
  {
   "kod": "mc",
   "nazwa": "Monako",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    7.4086,
    43.4838,
@@ -935,24 +935,24 @@
   ],
   "mapa": {
    "plik": "mc-mapa",
-   "url": "mc-mapa-2026-12-22.mobk.xz",
-   "dl": 1130512
+   "url": "mc-mapa-2027-01-01.mobk.xz",
+   "dl": 1131152
   },
   "trasy": {
    "plik": "mc-trasy",
-   "url": "mc-trasy-2026-12-22.tar.xz",
-   "dl": 3951720
+   "url": "mc-trasy-2027-01-01.tar.xz",
+   "dl": 3944944
   },
   "poi": {
    "plik": "mc-poi",
-   "url": "mc-poi-2026-12-22.tar.xz",
-   "dl": 659328
+   "url": "mc-poi-2027-01-01.tar.xz",
+   "dl": 659604
   }
  },
  {
   "kod": "de",
   "nazwa": "Niemcy",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    5.8644,
    47.2654,
@@ -967,24 +967,24 @@
   ],
   "mapa": {
    "plik": "de-mapa",
-   "url": "de-mapa-2026-12-23.mobk.xz",
-   "dl": 1205409668
+   "url": "de-mapa-2027-01-01.mobk.xz",
+   "dl": 1205925612
   },
   "trasy": {
    "plik": "de-trasy",
-   "url": "de-trasy-2026-12-23.tar.xz",
-   "dl": 1179693808
+   "url": "de-trasy-2027-01-01.tar.xz",
+   "dl": 1180399052
   },
   "poi": {
    "plik": "de-poi",
-   "url": "de-poi-2026-12-23.tar.xz",
-   "dl": 281790748
+   "url": "de-poi-2027-01-01.tar.xz",
+   "dl": 282215072
   }
  },
  {
   "kod": "no",
   "nazwa": "Norwegia",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    -11.368,
    57.5532,
@@ -999,24 +999,24 @@
   ],
   "mapa": {
    "plik": "no-mapa",
-   "url": "no-mapa-2026-12-23.mobk.xz",
-   "dl": 1175112952
+   "url": "no-mapa-2027-01-01.mobk.xz",
+   "dl": 1175542568
   },
   "trasy": {
    "plik": "no-trasy",
-   "url": "no-trasy-2026-12-23.tar.xz",
-   "dl": 161935676
+   "url": "no-trasy-2027-01-01.tar.xz",
+   "dl": 161959432
   },
   "poi": {
    "plik": "no-poi",
-   "url": "no-poi-2026-12-23.tar.xz",
-   "dl": 31529116
+   "url": "no-poi-2027-01-01.tar.xz",
+   "dl": 31519832
   }
  },
  {
   "kod": "pl",
   "nazwa": "Polska",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    13.9902,
    48.9864,
@@ -1031,24 +1031,24 @@
   ],
   "mapa": {
    "plik": "pl-mapa",
-   "url": "pl-mapa-2026-12-23.mobk.xz",
-   "dl": 720093216
+   "url": "pl-mapa-2027-01-01.mobk.xz",
+   "dl": 720987084
   },
   "trasy": {
    "plik": "pl-trasy",
-   "url": "pl-trasy-2026-12-23.tar.xz",
-   "dl": 458691692
+   "url": "pl-trasy-2027-01-01.tar.xz",
+   "dl": 459468892
   },
   "poi": {
    "plik": "pl-poi",
-   "url": "pl-poi-2026-12-23.tar.xz",
-   "dl": 109481304
+   "url": "pl-poi-2027-01-01.tar.xz",
+   "dl": 109596668
   }
  },
  {
   "kod": "pt",
   "nazwa": "Portugalia",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    -31.6,
    29.7,
@@ -1063,24 +1063,24 @@
   ],
   "mapa": {
    "plik": "pt-mapa",
-   "url": "pt-mapa-2026-12-23.mobk.xz",
-   "dl": 183858704
+   "url": "pt-mapa-2027-01-01.mobk.xz",
+   "dl": 184057064
   },
   "trasy": {
    "plik": "pt-trasy",
-   "url": "pt-trasy-2026-12-23.tar.xz",
-   "dl": 164141804
+   "url": "pt-trasy-2027-01-01.tar.xz",
+   "dl": 164285340
   },
   "poi": {
    "plik": "pt-poi",
-   "url": "pt-poi-2026-12-23.tar.xz",
-   "dl": 12957380
+   "url": "pt-poi-2027-01-01.tar.xz",
+   "dl": 12973164
   }
  },
  {
   "kod": "ro",
   "nazwa": "Rumunia",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    20.2418,
    43.6125,
@@ -1095,24 +1095,24 @@
   ],
   "mapa": {
    "plik": "ro-mapa",
-   "url": "ro-mapa-2026-12-23.mobk.xz",
-   "dl": 231927052
+   "url": "ro-mapa-2027-01-01.mobk.xz",
+   "dl": 232098540
   },
   "trasy": {
    "plik": "ro-trasy",
-   "url": "ro-trasy-2026-12-23.tar.xz",
-   "dl": 138577644
+   "url": "ro-trasy-2027-01-01.tar.xz",
+   "dl": 138768212
   },
   "poi": {
    "plik": "ro-poi",
-   "url": "ro-poi-2026-12-23.tar.xz",
-   "dl": 20774536
+   "url": "ro-poi-2027-01-01.tar.xz",
+   "dl": 20769400
   }
  },
  {
   "kod": "rs",
   "nazwa": "Serbia",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    18.8089,
    42.2298,
@@ -1127,24 +1127,24 @@
   ],
   "mapa": {
    "plik": "rs-mapa",
-   "url": "rs-mapa-2026-12-23.mobk.xz",
-   "dl": 120085924
+   "url": "rs-mapa-2027-01-01.mobk.xz",
+   "dl": 120498332
   },
   "trasy": {
    "plik": "rs-trasy",
-   "url": "rs-trasy-2026-12-23.tar.xz",
-   "dl": 88468784
+   "url": "rs-trasy-2027-01-01.tar.xz",
+   "dl": 88584608
   },
   "poi": {
    "plik": "rs-poi",
-   "url": "rs-poi-2026-12-23.tar.xz",
-   "dl": 27531340
+   "url": "rs-poi-2027-01-01.tar.xz",
+   "dl": 27555232
   }
  },
  {
   "kod": "sk",
   "nazwa": "Słowacja",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    16.8307,
    47.7265,
@@ -1159,24 +1159,24 @@
   ],
   "mapa": {
    "plik": "sk-mapa",
-   "url": "sk-mapa-2026-12-22.mobk.xz",
-   "dl": 127874444
+   "url": "sk-mapa-2027-01-01.mobk.xz",
+   "dl": 128293680
   },
   "trasy": {
    "plik": "sk-trasy",
-   "url": "sk-trasy-2026-12-22.tar.xz",
-   "dl": 121257644
+   "url": "sk-trasy-2027-01-01.tar.xz",
+   "dl": 121610544
   },
   "poi": {
    "plik": "sk-poi",
-   "url": "sk-poi-2026-12-22.tar.xz",
-   "dl": 27584988
+   "url": "sk-poi-2027-01-01.tar.xz",
+   "dl": 27615968
   }
  },
  {
   "kod": "si",
   "nazwa": "Słowenia",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    13.3051,
    45.4208,
@@ -1191,24 +1191,24 @@
   ],
   "mapa": {
    "plik": "si-mapa",
-   "url": "si-mapa-2026-12-22.mobk.xz",
-   "dl": 105239388
+   "url": "si-mapa-2027-01-01.mobk.xz",
+   "dl": 105279584
   },
   "trasy": {
    "plik": "si-trasy",
-   "url": "si-trasy-2026-12-22.tar.xz",
-   "dl": 88289440
+   "url": "si-trasy-2027-01-01.tar.xz",
+   "dl": 88331592
   },
   "poi": {
    "plik": "si-poi",
-   "url": "si-poi-2026-12-22.tar.xz",
-   "dl": 12158704
+   "url": "si-poi-2027-01-01.tar.xz",
+   "dl": 12172836
   }
  },
  {
   "kod": "ch",
   "nazwa": "Szwajcaria",
-  "v": "2026-12-22",
+  "v": "2027-01-01",
   "core": [
    5.9544,
    45.8164,
@@ -1223,24 +1223,24 @@
   ],
   "mapa": {
    "plik": "ch-mapa",
-   "url": "ch-mapa-2026-12-22.mobk.xz",
-   "dl": 196135784
+   "url": "ch-mapa-2027-01-01.mobk.xz",
+   "dl": 196262364
   },
   "trasy": {
    "plik": "ch-trasy",
-   "url": "ch-trasy-2026-12-22.tar.xz",
-   "dl": 215616628
+   "url": "ch-trasy-2027-01-01.tar.xz",
+   "dl": 215826412
   },
   "poi": {
    "plik": "ch-poi",
-   "url": "ch-poi-2026-12-22.tar.xz",
-   "dl": 37271864
+   "url": "ch-poi-2027-01-01.tar.xz",
+   "dl": 37285276
   }
  },
  {
   "kod": "se",
   "nazwa": "Szwecja",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    10.5414,
    55.0265,
@@ -1255,24 +1255,24 @@
   ],
   "mapa": {
    "plik": "se-mapa",
-   "url": "se-mapa-2026-12-23.mobk.xz",
-   "dl": 1109164588
+   "url": "se-mapa-2027-01-01.mobk.xz",
+   "dl": 1109687300
   },
   "trasy": {
    "plik": "se-trasy",
-   "url": "se-trasy-2026-12-23.tar.xz",
-   "dl": 213269960
+   "url": "se-trasy-2027-01-01.tar.xz",
+   "dl": 213485888
   },
   "poi": {
    "plik": "se-poi",
-   "url": "se-poi-2026-12-23.tar.xz",
-   "dl": 21774280
+   "url": "se-poi-2027-01-01.tar.xz",
+   "dl": 21743136
   }
  },
  {
   "kod": "tr",
   "nazwa": "Turcja",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    25.524,
    35.717,
@@ -1287,24 +1287,24 @@
   ],
   "mapa": {
    "plik": "tr-mapa",
-   "url": "tr-mapa-2026-12-23.mobk.xz",
-   "dl": 404260708
+   "url": "tr-mapa-2027-01-01.mobk.xz",
+   "dl": 404598976
   },
   "trasy": {
    "plik": "tr-trasy",
-   "url": "tr-trasy-2026-12-23.tar.xz",
-   "dl": 327378432
+   "url": "tr-trasy-2027-01-01.tar.xz",
+   "dl": 327662000
   },
   "poi": {
    "plik": "tr-poi",
-   "url": "tr-poi-2026-12-23.tar.xz",
-   "dl": 10269068
+   "url": "tr-poi-2027-01-01.tar.xz",
+   "dl": 10321604
   }
  },
  {
   "kod": "ua",
   "nazwa": "Ukraina",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    22.1326,
    44.0086,
@@ -1319,24 +1319,24 @@
   ],
   "mapa": {
    "plik": "ua-mapa",
-   "url": "ua-mapa-2026-12-23.mobk.xz",
-   "dl": 558294964
+   "url": "ua-mapa-2027-01-01.mobk.xz",
+   "dl": 558880228
   },
   "trasy": {
    "plik": "ua-trasy",
-   "url": "ua-trasy-2026-12-23.tar.xz",
-   "dl": 275559592
+   "url": "ua-trasy-2027-01-01.tar.xz",
+   "dl": 275672160
   },
   "poi": {
    "plik": "ua-poi",
-   "url": "ua-poi-2026-12-23.tar.xz",
-   "dl": 28848680
+   "url": "ua-poi-2027-01-01.tar.xz",
+   "dl": 28872040
   }
  },
  {
   "kod": "hu",
   "nazwa": "Węgry",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    16.1085,
    45.7321,
@@ -1351,24 +1351,24 @@
   ],
   "mapa": {
    "plik": "hu-mapa",
-   "url": "hu-mapa-2026-12-23.mobk.xz",
-   "dl": 134100640
+   "url": "hu-mapa-2027-01-01.mobk.xz",
+   "dl": 134549708
   },
   "trasy": {
    "plik": "hu-trasy",
-   "url": "hu-trasy-2026-12-23.tar.xz",
-   "dl": 136558668
+   "url": "hu-trasy-2027-01-01.tar.xz",
+   "dl": 136707808
   },
   "poi": {
    "plik": "hu-poi",
-   "url": "hu-poi-2026-12-23.tar.xz",
-   "dl": 22968172
+   "url": "hu-poi-2027-01-01.tar.xz",
+   "dl": 22917132
   }
  },
  {
   "kod": "gb",
   "nazwa": "Wielka Brytania",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    -14.9907,
    49.523,
@@ -1383,24 +1383,24 @@
   ],
   "mapa": {
    "plik": "gb-mapa",
-   "url": "gb-mapa-2026-12-23.mobk.xz",
-   "dl": 676433528
+   "url": "gb-mapa-2027-01-01.mobk.xz",
+   "dl": 677192100
   },
   "trasy": {
    "plik": "gb-trasy",
-   "url": "gb-trasy-2026-12-23.tar.xz",
-   "dl": 493819248
+   "url": "gb-trasy-2027-01-01.tar.xz",
+   "dl": 494063600
   },
   "poi": {
    "plik": "gb-poi",
-   "url": "gb-poi-2026-12-23.tar.xz",
-   "dl": 72009388
+   "url": "gb-poi-2027-01-01.tar.xz",
+   "dl": 72359144
   }
  },
  {
   "kod": "it",
   "nazwa": "Włochy",
-  "v": "2026-12-23",
+  "v": "2027-01-01",
   "core": [
    6.6027,
    35.0764,
@@ -1415,24 +1415,24 @@
   ],
   "mapa": {
    "plik": "it-mapa",
-   "url": "it-mapa-2026-12-23.mobk.xz",
-   "dl": 757651856
+   "url": "it-mapa-2027-01-01.mobk.xz",
+   "dl": 758199328
   },
   "trasy": {
    "plik": "it-trasy",
-   "url": "it-trasy-2026-12-23.tar.xz",
-   "dl": 591362104
+   "url": "it-trasy-2027-01-01.tar.xz",
+   "dl": 591817948
   },
   "poi": {
    "plik": "it-poi",
-   "url": "it-poi-2026-12-23.tar.xz",
-   "dl": 74497016
+   "url": "it-poi-2027-01-01.tar.xz",
+   "dl": 74508856
   }
  },
  {
   "kod": "fo",
   "nazwa": "Wyspy Owcze",
-  "v": "2026-12-25",
+  "v": "2027-01-01",
   "core": [
    -8.6902,
    60.8663,
@@ -1447,18 +1447,18 @@
   ],
   "mapa": {
    "plik": "fo-mapa",
-   "url": "fo-mapa-2026-12-25.mobk.xz",
-   "dl": 6348876
+   "url": "fo-mapa-2027-01-01.mobk.xz",
+   "dl": 6351764
   },
   "trasy": {
    "plik": "fo-trasy",
-   "url": "fo-trasy-2026-12-25.tar.xz",
-   "dl": 1495800
+   "url": "fo-trasy-2027-01-01.tar.xz",
+   "dl": 1507460
   },
   "poi": {
    "plik": "fo-poi",
-   "url": "fo-poi-2026-12-25.tar.xz",
-   "dl": 263408
+   "url": "fo-poi-2027-01-01.tar.xz",
+   "dl": 263412
   }
  }
 ]
